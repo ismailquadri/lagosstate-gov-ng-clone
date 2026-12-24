@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" width="640" height="260">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#132e42"/>
+      <stop offset="100%" stop-color="#1e4e6e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="260" rx="18" fill="url(#g)"/>
+  <circle cx="565" cy="48" r="90" fill="#ffffff" fill-opacity="0.06"/>
+  <circle cx="520" cy="215" r="70" fill="#5eead4" fill-opacity="0.1"/>
+  <rect x="36" y="34" width="248" height="28" rx="14" fill="#5eead4" fill-opacity="0.18" stroke="#5eead4" stroke-width="1.2"/>
+  <text x="50" y="53" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="11.5" font-weight="800" fill="#5eead4" letter-spacing="1.4">REPORT & TRACK (OSH-2027)</text>
+  <text x="36" y="114" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="23" font-weight="800" fill="#ffffff">Roads, Streetlights & Drainage Across All 11 Wards</text>
+  <text x="36" y="150" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="14.5" font-weight="500" fill="#d8ebe4">Oshodi-Isolo Local Government Digital Citizen Services</text>
+  <rect x="36" y="184" width="380" height="42" rx="10" fill="#ffffff" fill-opacity="0.14"/>
+  <text x="54" y="210" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">Submit issue with photo proof & live ticket tracking →</text>
+</svg>
