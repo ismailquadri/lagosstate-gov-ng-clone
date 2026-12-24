@@ -8,17 +8,20 @@
   },
   "headers": [
     {
-      "source": "/(index\\.html|assets/.*\\.(js|css|svg))",
+      "source": "/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/api/v2/(.*)", "destination": "/api/v2?__path=$1" },
-    {
-      "source": "/((?!assets/|vendor/|wharf/|media/|api/|favicon|manifest|robots|apple-touch|android-chrome).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/api/v2/:path*", "destination": "/api/v2?__path=:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
