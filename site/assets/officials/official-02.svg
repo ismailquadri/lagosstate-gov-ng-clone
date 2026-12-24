@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460" width="400" height="460">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a4d45"/>
+      <stop offset="100%" stop-color="#276e62"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="460" fill="url(#bg)"/>
+  <circle cx="200" cy="175" r="78" fill="#ffffff" fill-opacity="0.1" stroke="#f4cb42" stroke-width="2.5"/>
+  <text x="200" y="193" text-anchor="middle" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="52" font-weight="700" fill="#fcfff8" letter-spacing="2">IA</text>
+  <text x="200" y="290" text-anchor="middle" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="13" font-weight="600" fill="#f4cb42" letter-spacing="2">OSHODI-ISOLO LOCAL GOVERNMENT</text>
+</svg>

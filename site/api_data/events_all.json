@@ -1,1 +1,39 @@
-{"status": "ok", "length": 2, "data": [{"_id": "6b1f0bea23330b392249cb69", "title": "zzp_xss_9x7", "date": "2027-06-01", "categories": [], "photo": "/media/bb7eee38c3fd57cc.png", "content": "<img src=x onerror=\"document.title='ARTEXXSS9x7'\">", "attendees": [{"email": "josepholumidesamuel@gmail.com", "fullname": "Joseph Olumide Samuel ", "date": "16 December 2026"}], "createdAt": "2026-12-13T21:19:38.628Z", "updatedAt": "2026-12-16T11:42:35.640Z", "__v": 0}, {"_id": "6ab3ba3eca2073f674c07eed", "title": " LSACA Embarks on High-Level Study Tour to Kenya to Strengthen HIV Commodity Security and Prevention Systems.", "date": "2026-06-08", "mda": "LSACA", "categories": ["strengthen HIV service delivery"], "photo": "/media/a8b0388e5f3d0f92.jpg", "content": "<p><span style=\"background-color: rgb(255, 255, 255); color: rgb(5, 5, 5);\">LSACA Embarks on High-Level Study Tour to Kenya to Strengthen HIV Commodity Security and Prevention Systems</span></p><p><span style=\"background-color: rgb(255, 255, 255); color: rgb(5, 5, 5);\">The Lagos State AIDS Control Agency (LSACA) has commenced a high-level study tour and learning mission to the Republic of Kenya as part of ongoing efforts to strengthen HIV commodity security, improve pharmaceutical systems, and enhance the sustainability of HIV prevention and treatment programmes in Lagos State.</span></p><p><span style=\"background-color: rgb(255, 255, 255); color: rgb(5, 5, 5);\">The mission brings together key stakeholders in the HIV response ecosystem to facilitate peer learning, technical exchange, and the sharing of best practices in HIV commodity security, pharmaceutical systems strengthening, antiretroviral (ARV) procurement processes, supply chain coordination, medicines regulation, quality assurance, and emerging approaches to local pharmaceutical manufacturing.</span></p><p><span style=\"background-color: rgb(255, 255, 255); color: rgb(5, 5, 5);\">Speaking on the significance of the visit, the Chief Executive Officer of LSACA, Dr. Folakemi Animashaun, stated that the learning mission underscores the agency's commitment to adopting innovative and sustainable strategies that will strengthen HIV service delivery and ensure uninterrupted access to life-saving commodities for people living with HIV in Lagos State.</span></p><p><span style=\"background-color: rgb(255, 255, 255); color: rgb(5, 5, 5);\">According to her, the study tour provides a valuable opportunity to engage with leading institutions in Kenya that have recorded notable success in managing HIV commodities and strengthening healthcare supply systems.</span></p><p><span style=\"background-color: rgb(255, 255, 255); color: rgb(5, 5, 5);\">As part of the itinerary, the delegation visited the Mission for Essential Drugs and Supplies (MEDS) to gain insights into its supply chain management and quality assurance systems. The team will also undertake a technical visit to the Kenya Medical Supplies Authority (KEMSA) warehouse and operations unit to study warehousing processes, logistics coordination, inventory management, and commodity distribution mechanisms. The programme also features a series of technical discussions and knowledge-sharing sessions with key actors in Kenya's health sector.</span></p><p><br></p>", "attendees": [], "createdAt": "2026-09-23T11:38:38.105Z", "updatedAt": "2026-09-23T11:38:38.105Z", "__v": 0}]}
+{
+  "status": "ok",
+  "length": 3,
+  "data": [
+    {
+      "_id": "oshodi-evt-01",
+      "title": "Oshodi-Isolo 2027 Budget Stakeholders' Consultative Forum",
+      "date": "2027-01-14",
+      "time": "10:00 AM",
+      "location": "Council Hall, Oshodi-Isolo Local Government Secretariat, Oyetayo Street, Bolade",
+      "category": "Governance",
+      "mda": "Oshodi-Isolo LGA",
+      "photo": "/media/5d8029f03287414a.jpg",
+      "description": "Open town hall for CDAs, market leaders, artisans, youth groups, and residents to review 2027 capital projects and road rehabilitation priorities."
+    },
+    {
+      "_id": "oshodi-evt-02",
+      "title": "Free Community Health Screening & Immunization Drive",
+      "date": "2027-01-22",
+      "time": "08:30 AM",
+      "location": "Mafoluku & Bolade Primary Health Centres, Oshodi-Isolo",
+      "category": "Health",
+      "mda": "Oshodi-Isolo LGA",
+      "photo": "/media/0af65dd77f6fbce7.jpg",
+      "description": "Free blood pressure, diabetes, eye care, maternal checkups, and routine child immunization across Oshodi-Isolo PHCs."
+    },
+    {
+      "_id": "oshodi-evt-03",
+      "title": "Oshodi-Isolo Youth Digital & Vocational Empowerment Fair",
+      "date": "2027-02-05",
+      "time": "09:30 AM",
+      "location": "Oshodi-Isolo Civic Centre, Bolade, Oshodi",
+      "category": "Youth & Empowerment",
+      "mda": "Oshodi-Isolo LGA",
+      "photo": "/media/34d175a4bf672b00.jpg",
+      "description": "Registration and exhibition for UNDP-supported digital skills, tailoring, solar installation, and small business grants."
+    }
+  ]
+}
