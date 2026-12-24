@@ -1,35 +1,25 @@
-import fs from "node:fs";
-import path from "node:path";
-
-const API_DIR = path.join(process.cwd(), "site", "api_data");
+import * as DATA from "./_data.js";
 
 let CACHE = null;
-
-function loadJson(filename, fallback) {
-  try {
-    const p = path.join(API_DIR, filename);
-    return JSON.parse(fs.readFileSync(p, "utf8"));
-  } catch {
-    return fallback;
-  }
-}
 
 function getStore() {
   if (CACHE) return CACHE;
 
-  const mdas_all = loadJson("mdas_all.json", { data: [], count: 0 });
-  const executives_all = loadJson("executives_all.json", { status: "ok", message: "ok", data: [] });
-  const category_all = loadJson("category_all.json", { status: "ok", message: "ok", data: [] });
-  const services_all = loadJson("services_all.json", { status: "ok", message: "ok", data: [], count: 0 });
-  const forms_all = loadJson("forms_all.json", { status: "ok", message: "ok", data: [] });
-  const ai_suggestions = loadJson("ai_suggestions.json", { status: "ok", suggestions: [] });
-  const news_all = loadJson("news_all.json", { status: "ok", length: 0, data: [] });
-  const events_all = loadJson("events_all.json", { status: "ok", length: 0, data: [] });
-  const gallery_all = loadJson("gallery_all.json", { status: "ok", message: "ok", data: [] });
-  const mda_directories = loadJson("mda_directories.json", {});
-  const mda_events = loadJson("mda_events.json", {});
-  const mda_gallery = loadJson("mda_gallery.json", {});
-  const mda_forms = loadJson("mda_forms.json", {});
+  const {
+    mdas_all,
+    executives_all,
+    category_all,
+    services_all,
+    forms_all,
+    ai_suggestions,
+    news_all,
+    events_all,
+    gallery_all,
+    mda_directories,
+    mda_events,
+    mda_gallery,
+    mda_forms,
+  } = DATA;
 
   const news_by_id = new Map();
   for (const n of news_all.data || []) if (n._id) news_by_id.set(n._id, n);
