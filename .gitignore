@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+# Un-localized raw API dump (localized copy is in site/api_data/)
+/api_data/
+# Pre-rewrite backups
+/originals/

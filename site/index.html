@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the saved/OS theme before first paint so dark mode doesn't flash light.
+      try {
+        var t = localStorage.getItem('lasg-theme');
+        var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="/favicon.ico" />
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" /> -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1c3f3a" />
+    <meta
+      name="description"
+      content="Lagos State Governmemnt Official Website"
+    />
+
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <title> Official Lagos State Website | The best place to find government services and information </title>
+
+    <link href="/vendor/fonts/plus-jakarta-sans.css" rel="stylesheet">
+
+    <link href="/vendor/fonts/eb-garamond.css" rel="stylesheet">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+
+    <script src="/vendor/dotlottie/dotlottie-player.mjs" type="module"></script> 
+
+    <!-- Google tag (gtag.js) -->
+    <!-- Offline clone: external gtag disabled -->
+    
+    <script>
+
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-NB0QB4RDM7');
+
+    </script>
+
+    <script type="module" crossorigin src="/assets/index-B73jjjB-.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Mws4XaHg.css">
+  </head>
+
+  <body>
+
+    <noscript> Official Lagos State Website | The best place to find government services and information </noscript>
+    
+    <div id="root"></div>
+    
+  </body>
+  
+</html>
+
