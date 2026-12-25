@@ -1023,3 +1023,27 @@ select.osh-input:focus{
 }
 @media (max-width:1080px){.osh-role-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.osh-role-strip{grid-template-columns:1fr}}
+
+.osh-demo-bar{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:8px 12px;
+  padding:11px 16px;
+  margin-bottom:18px;
+  border-radius:10px;
+  border:1px solid rgba(180,83,9,.32);
+  background:rgba(180,83,9,.07);
+  font-size:13px;
+  line-height:1.5;
+  color:var(--text);
+}
+.osh-demo-bar strong{
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#92400e;
+  white-space:nowrap;
+}
+:root[data-theme=dark] .osh-demo-bar strong{color:#fbbf24}
+.osh-demo-bar span{color:var(--text-muted)}

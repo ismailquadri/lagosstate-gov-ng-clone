@@ -65,6 +65,10 @@ function shell(title, subtitle, bodyHtml, banner = null) {
   return `
     <div class="osh-page">
       <div class="osh-wrap">
+        <div class="osh-demo-bar" role="status">
+          <strong>Concept Demonstration</strong>
+          <span>Interactive prototype using sample data for council evaluation. Do not submit real personal IDs, NINs, or private records until production database &amp; authentication are enabled.</span>
+        </div>
         ${headerHtml}
         ${bodyHtml}
       </div>
@@ -185,7 +189,7 @@ function renderVerify(root) {
       <div class="osh-split" style="margin-bottom:44px;">
         <div class="osh-card">
           <h2 style="margin:0 0 6px;font-size:20px;">Demand Notice &amp; Receipt Verification</h2>
-          <p class="osh-muted" style="margin-bottom:16px;">Enter the reference code printed on any council demand notice or official receipt to confirm authenticity and reconciliation status.</p>
+          <p class="osh-muted" style="margin-bottom:16px;">Demo lookup checking 3 sample reference codes below. Live production connects to verified council &amp; Lagos State revenue records.</p>
           <form id="vForm" class="osh-inline-form">
             <input id="vInput" class="osh-input" type="text" placeholder="e.g. OSH-REV-2026-4812" required />
             <button type="submit" class="osh-btn osh-btn-primary">Verify Reference</button>
@@ -215,7 +219,7 @@ function renderVerify(root) {
       <div class="osh-section-head">
         <div>
           <h2>Approved Official Fee Schedule (2026/2027)</h2>
-          <p class="osh-muted">Plain-English rates payable strictly into designated council &amp; Lagos State revenue accounts.</p>
+          <p class="osh-muted">Illustrative sample rates pending formal Oshodi-Isolo Council validation. Official payments are made strictly via designated council &amp; Lagos State revenue accounts.</p>
         </div>
         <input id="fSearch" class="osh-input" type="search" placeholder="Filter services..." style="max-width:260px;" />
       </div>
@@ -350,7 +354,7 @@ function renderReport(root) {
       </div>
 
       <div class="osh-assist-bar">
-        <span>${ICONS.check} <strong>Complainant Protection:</strong> Your phone number is restricted to authorized desk officers only. Submitted tickets are audit-logged and cannot be deleted.</span>
+        <span>${ICONS.check} <strong>Complainant Protection:</strong> Design specification: in production, complainant phone numbers are restricted to authorized desk officers and records are append-only. In this demo, please use test/synthetic details only.</span>
       </div>
 
       <div class="osh-split">
@@ -512,6 +516,7 @@ function renderReport(root) {
         list[idx].status = "Escalated — Council Manager";
         list[idx].escalationNote = "Resident formally appealed for supervisory review (" + new Date().toLocaleDateString("en-GB") + ")";
         saveStore("oshodi_tickets", list);
+        fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: list[idx].id, status: list[idx].status, escalated: true, escalationNote: list[idx].escalationNote }) }).catch(() => {});
         renderRecent();
         renderTrackResult(q);
       });
@@ -1145,7 +1150,7 @@ function renderDashboard(root) {
           <select id="dSel" class="osh-input">
             ${depts.map(d => `<option value="${d}" ${deptFilter === d ? "selected" : ""}>${d === "all" ? "All Departments" : d}</option>`).join("")}
           </select>
-          <span class="osh-tag" style="margin-left:auto;">${ICONS.check} Authorized officials update status · Records cannot be deleted</span>
+          <span class="osh-tag" style="margin-left:auto;">${ICONS.check} Demo preview — production enforces authenticated role permissions &amp; append-only database audit logs</span>
         </div>
         <div class="osh-table-wrap">
           <table class="osh-table">
@@ -1174,14 +1179,18 @@ function renderDashboard(root) {
       body.querySelector("#dSel").addEventListener("change", e => { deptFilter = e.target.value; renderWorkspace(); });
       body.querySelectorAll(".op-status").forEach(sel => sel.addEventListener("change", () => {
         const list = getStore("oshodi_tickets", SEED_TICKETS);
-        list[Number(sel.dataset.i)].status = sel.value;
+        const t = list[Number(sel.dataset.i)];
+        t.status = sel.value;
         saveStore("oshodi_tickets", list);
+        fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: t.id, status: t.status }) }).catch(() => {});
         renderWorkspace();
       }));
       body.querySelectorAll(".op-assign").forEach(sel => sel.addEventListener("change", () => {
         const list = getStore("oshodi_tickets", SEED_TICKETS);
-        list[Number(sel.dataset.i)].assignee = sel.value;
+        const t = list[Number(sel.dataset.i)];
+        t.assignee = sel.value;
         saveStore("oshodi_tickets", list);
+        fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: t.id, assignee: t.assignee }) }).catch(() => {});
       }));
     }
 

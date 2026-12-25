@@ -93,7 +93,7 @@ function getStore() {
 
 export default function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, PUT, DELETE, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "*");
 
   if (req.method === "OPTIONS") {
@@ -102,6 +102,60 @@ export default function handler(req, res) {
 
   const rawPath = req.query.__path || "";
   const sub = "/" + String(Array.isArray(rawPath) ? rawPath.join("/") : rawPath).replace(/^\/+|\/+$/g, "");
+
+  if (sub === "/oshodi/submissions") {
+    const q = req.query || {};
+    if (req.method === "POST") {
+      let body = {};
+      try {
+        body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      } catch {
+        return res.status(400).json({ status: "error", message: "Invalid JSON payload" });
+      }
+      const kind = body.kind === "ticket" ? "tickets" : "apps";
+      const prefix = kind === "tickets" ? "OSH" : "APP";
+      const id = String(body.id || `${prefix}-2027-${Math.floor(1000 + Math.random() * 9000)}`).trim().toUpperCase();
+      const record = {
+        ...body,
+        id,
+        demo: true,
+        createdAt: new Date().toISOString(),
+        audit: [{ at: new Date().toISOString(), action: "created", status: body.status || "Logged" }]
+      };
+      delete record.kind;
+      LIVE_SUBMISSIONS[kind].unshift(record);
+      if (LIVE_SUBMISSIONS[kind].length > 200) LIVE_SUBMISSIONS[kind].length = 200;
+      return res.status(201).json({ status: "ok", mode: "concept-demo-memory", data: record });
+    }
+    if (req.method === "PATCH") {
+      let body = {};
+      try {
+        body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      } catch {
+        return res.status(400).json({ status: "error", message: "Invalid JSON payload" });
+      }
+      const kind = body.kind === "app" ? "apps" : "tickets";
+      const id = String(body.id || "").trim().toUpperCase();
+      const target = LIVE_SUBMISSIONS[kind].find(x => x.id.toUpperCase() === id);
+      if (!target) return res.status(404).json({ status: "error", message: "Record not found" });
+      if (body.status) target.status = body.status;
+      if (body.assignee) target.assignee = body.assignee;
+      if (body.escalated) {
+        target.escalated = true;
+        target.escalationNote = body.escalationNote || "Escalated for supervisory review";
+      }
+      target.audit = target.audit || [];
+      target.audit.push({ at: new Date().toISOString(), action: "updated", status: target.status, assignee: target.assignee || null });
+      return res.status(200).json({ status: "ok", mode: "concept-demo-memory", data: target });
+    }
+    const kind = q.type === "tickets" ? "tickets" : "apps";
+    const id = String(q.id || "").trim().toUpperCase();
+    if (id) {
+      const hit = LIVE_SUBMISSIONS[kind].find(x => x.id.toUpperCase() === id) || null;
+      return res.status(hit ? 200 : 404).json({ status: hit ? "ok" : "not_found", mode: "concept-demo-memory", data: hit });
+    }
+    return res.status(200).json({ status: "ok", mode: "concept-demo-memory", data: LIVE_SUBMISSIONS[kind] });
+  }
 
   if (req.method === "POST") {
     if (sub === "/logger/add") return res.status(200).json({ status: "ok" });
@@ -231,27 +285,6 @@ export default function handler(req, res) {
   if (sub.startsWith("/forms/mda/")) {
     const mda = decodeURIComponent(sub.slice("/forms/mda/".length)).trim().toLowerCase();
     return res.status(200).json(s.frm_by_lower.get(mda) || { status: "ok", message: "ok", data: [] });
-  }
-
-  if (sub === "/oshodi/submissions") {
-    if (req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-      const kind = body.kind === "ticket" ? "tickets" : "apps";
-      const prefix = kind === "tickets" ? "OSH" : "APP";
-      const id = body.id || `${prefix}-2027-${Math.floor(1000 + Math.random() * 9000)}`;
-      const record = { ...body, id, createdAt: new Date().toISOString() };
-      delete record.kind;
-      LIVE_SUBMISSIONS[kind].unshift(record);
-      if (LIVE_SUBMISSIONS[kind].length > 200) LIVE_SUBMISSIONS[kind].length = 200;
-      return res.status(201).json({ status: "ok", data: record });
-    }
-    const kind = urlObj.searchParams.get("type") === "tickets" ? "tickets" : "apps";
-    const id = (urlObj.searchParams.get("id") || "").trim().toUpperCase();
-    if (id) {
-      const hit = LIVE_SUBMISSIONS[kind].find(x => x.id.toUpperCase() === id) || null;
-      return res.status(200).json({ status: "ok", data: hit });
-    }
-    return res.status(200).json({ status: "ok", data: LIVE_SUBMISSIONS[kind] });
   }
 
   return res.status(200).json({ status: "ok", data: [] });
