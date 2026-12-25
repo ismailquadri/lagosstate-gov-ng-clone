@@ -72,3 +72,5 @@
 [data-theme="dark"] .getStarted .grid > div p{color:#b5cfc7 !important}
 [data-theme="dark"] .getStarted .grid > div a{background:#157a55 !important;color:#ffffff !important}
 [data-theme="dark"] .getStarted .grid > div a:hover{background:#1b9669 !important}
+
+.newQuick .quickId img,.newQuick .mobile img{border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.14);display:block}
