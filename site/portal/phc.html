@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Primary Health Centres (PHCs) &amp; Welfare Locator | Oshodi-Isolo LGA</title>
+  <link href="/vendor/fonts/plus-jakarta-sans.css" rel="stylesheet" />
+  <link href="/portal/portal.css" rel="stylesheet" />
+</head>
+<body>
+  <div id="portal-chrome-top"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <div class="eyebrow">Healthcare, Elders &amp; Community Support</div>
+      <h1>Primary Health Centres (PHCs) &amp; Welfare Locator</h1>
+      <p class="lead">Find the nearest accredited Primary Health Centre in Oshodi-Isolo with exact street addresses, immunization days, maternal care schedules, emergency contacts, and elderly/widow empowerment programmes.</p>
+      <div class="tool-tabs">
+        <a class="tool-tab" href="/portal/projects.html">Projects Map</a>
+        <a class="tool-tab" href="/portal/ward-finder.html">LGA vs. LCDA Street Finder</a>
+        <a class="tool-tab" href="/portal/verify.html">Verify Notice &amp; Fees</a>
+        <a class="tool-tab" href="/portal/report.html">Report a Street Issue</a>
+        <a class="tool-tab" href="/portal/apply.html">Apply Online</a>
+        <a class="tool-tab active" href="/portal/phc.html">PHCs &amp; Welfare</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Emergency Banner -->
+    <div class="card" style="background:var(--danger-bg);border-color:var(--danger);margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <div>
+        <strong style="color:var(--danger);font-size:15px;">Medical, Fire or Security Emergency in Oshodi-Isolo?</strong>
+        <div class="muted">Lagos State Emergency Toll-Free Lines operate 24/7 across all 11 wards.</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="tel:767" class="btn btn-primary" style="background:#b91c1c;">Call 767 (Toll-Free)</a>
+        <a href="tel:112" class="btn btn-outline">Call 112</a>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+      <h2 style="font-size:1.35rem;font-weight:800;">Accredited Primary Health Centres</h2>
+      <input id="phcFilter" type="search" placeholder="Filter by area (Bolade, Mafoluku, Shogunle, Isolo)..." style="padding:9px 13px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);min-width:260px;font-family:var(--font);" />
+    </div>
+
+    <div class="grid-2" id="phcGrid" style="margin-bottom:34px;"></div>
+
+    <!-- Welfare, Bursaries & Elderly / Widow Empowerment -->
+    <h2 style="font-size:1.35rem;font-weight:800;margin-bottom:14px;">Elderly, Widow, Youth &amp; Student Welfare Programmes</h2>
+    <div class="grid-3">
+      <div class="card">
+        <span class="badge badge-green" style="margin-bottom:10px;">Elders &amp; Widows (55+)</span>
+        <h3>Free Monthly Health Screening &amp; Relief</h3>
+        <p class="muted" style="margin:6px 0 14px;">Free blood pressure, blood sugar, eye checks, essential medicines, and quarterly food relief reaching 30,000+ Oshodi-Isolo households.</p>
+        <a href="https://wa.me/23414931800?text=Hello%2C%20I%20want%20to%20register%20for%20the%20Oshodi-Isolo%20Elderly%20and%20Widow%20Welfare%20programme." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="font-size:13px;">Register via WhatsApp</a>
+      </div>
+      <div class="card">
+        <span class="badge badge-green" style="margin-bottom:10px;">Youths &amp; Students</span>
+        <h3>Oshodi Tech Hub &amp; WAEC/JAMB Bursaries</h3>
+        <p class="muted" style="margin:6px 0 14px;">Free Software Dev, AI, Cybersecurity &amp; UX cohorts, UNDP artisan toolkits, free primary school rides, and GCE/JAMB exam forms.</p>
+        <a href="/portal/apply.html?tab=techhub" class="btn btn-primary" style="font-size:13px;">Apply Online Free</a>
+      </div>
+      <div class="card">
+        <span class="badge badge-green" style="margin-bottom:10px;">Expectant Mothers</span>
+        <h3>Safe Delivery &amp; Free Child Immunization</h3>
+        <p class="muted" style="margin:6px 0 14px;">Subsidized antenatal packages, skilled midwives 24/7 at Flagship PHCs, and free routine childhood immunization plus birth registration.</p>
+        <a href="tel:+23414931800" class="btn btn-outline" style="font-size:13px;">Call PHC Desk: 01-493-1800</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="portal-chrome-bottom"></div>
+  <script src="/portal/portal.js"></script>
+  <script>
+    OshodiPortal.renderChrome("phc");
+
+    const PHCS = [
+      {
+        name: "Oshodi / Bolade Flagship Primary Health Centre",
+        ward: "Oshodi / Bolade",
+        address: "Oyetayo Street, beside Oshodi-Isolo LG Secretariat, Bolade, Oshodi",
+        hours: "Open 24 Hours (Maternal & Emergency)",
+        immunization: "Tuesdays & Thursdays (8:30 AM – 2:00 PM)",
+        antenatal: "Mondays & Wednesdays (8:30 AM – 1:00 PM)",
+        services: "24/7 Delivery, Immunization, Free Senior Screening, Birth Registration"
+      },
+      {
+        name: "Mafoluku Primary Health Centre",
+        ward: "Mafoluku",
+        address: "Old Ewu Road / Mafoluku Junction, Mafoluku, Oshodi",
+        hours: "Mon – Sat, 8:00 AM – 6:00 PM",
+        immunization: "Tuesdays & Fridays (9:00 AM – 2:00 PM)",
+        antenatal: "Wednesdays (8:30 AM – 1:00 PM)",
+        services: "Maternal Care, Malaria & BP Clinic, Child Immunization, Pharmacy"
+      },
+      {
+        name: "Shogunle Primary Health Centre",
+        ward: "Shogunle",
+        address: "Opposite Shogunle Post Office, Agege Motor Road, Shogunle",
+        hours: "Mon – Sat, 8:00 AM – 6:00 PM",
+        immunization: "Mondays & Thursdays (9:00 AM – 2:00 PM)",
+        antenatal: "Tuesdays (8:30 AM – 1:00 PM)",
+        services: "Outpatient Care, Immunization, Food Handler Medical Tests"
+      },
+      {
+        name: "Ewutuntun / Afariogun Health Post",
+        ward: "Ewutuntun",
+        address: "Afariogun Street, Ewutuntun, Oshodi",
+        hours: "Mon – Fri, 8:00 AM – 4:00 PM",
+        immunization: "Wednesdays (9:00 AM – 1:30 PM)",
+        antenatal: "Thursdays (9:00 AM – 1:00 PM)",
+        services: "Routine Immunization, Family Planning, Primary First Aid"
+      },
+      {
+        name: "Isolo Flagship Primary Health Centre",
+        ward: "Isolo",
+        address: "Osolo Way, Isolo (near Isolo General Hospital axis)",
+        hours: "Open 24 Hours",
+        immunization: "Tuesdays & Thursdays (8:30 AM – 2:00 PM)",
+        antenatal: "Mondays & Wednesdays (8:30 AM – 1:00 PM)",
+        services: "24/7 Maternal & Child Health, Laboratory, Immunization"
+      },
+      {
+        name: "Ajao Estate / Okota Community PHC",
+        ward: "Ajao Estate / Okota",
+        address: "Off Okota Road / Ajao Estate Link, Isolo Axis",
+        hours: "Mon – Sat, 8:00 AM – 5:00 PM",
+        immunization: "Tuesdays & Fridays (9:00 AM – 2:00 PM)",
+        antenatal: "Thursdays (8:30 AM – 1:00 PM)",
+        services: "Antenatal, Child Immunization, Hypertension & Diabetes Clinic"
+      }
+    ];
+
+    function render(q) {
+      const low = (q || "").trim().toLowerCase();
+      const list = PHCS.filter(p => !low || p.name.toLowerCase().includes(low) || p.ward.toLowerCase().includes(low) || p.address.toLowerCase().includes(low));
+      document.getElementById("phcGrid").innerHTML = list.map(p => `
+        <article class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge badge-green">${p.ward}</span>
+            <span class="badge badge-neutral">${p.hours}</span>
+          </div>
+          <h3>${p.name}</h3>
+          <p class="muted" style="margin:4px 0 10px;font-size:13.5px;">&#128205; ${p.address}</p>
+          <div style="font-size:13px;display:flex;flex-direction:column;gap:4px;margin-bottom:14px;">
+            <div><strong>Immunization:</strong> ${p.immunization}</div>
+            <div><strong>Antenatal:</strong> ${p.antenatal}</div>
+            <div class="muted"><strong>Services:</strong> ${p.services}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' ' + p.address)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:8px 13px;font-size:13px;">Get Directions</a>
+            <a href="tel:+23414931800" class="btn btn-outline" style="padding:8px 13px;font-size:13px;">Call Health Desk</a>
+          </div>
+        </article>
+      `).join("") || `<div class="card"><p class="muted">No matching PHC found.</p></div>`;
+    }
+
+    document.getElementById("phcFilter").addEventListener("input", e => render(e.target.value));
+    render("");
+  </script>
+</body>
+</html>

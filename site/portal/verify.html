@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify a Council Notice &amp; Official Fee Schedule | Oshodi-Isolo LGA</title>
+  <link href="/vendor/fonts/plus-jakarta-sans.css" rel="stylesheet" />
+  <link href="/portal/portal.css" rel="stylesheet" />
+  <style>
+    .verify-box {
+      max-width: 780px;
+      margin-bottom: 28px;
+    }
+    .verify-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .verify-row input { flex: 1; min-width: 220px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+    .sample-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 12.5px; align-items: center; }
+    .sample-chip {
+      border: 1px dashed var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .sample-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .result-panel {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .result-panel.ok { display: block; background: var(--success-bg); border-color: var(--success); }
+    .result-panel.bad { display: block; background: var(--danger-bg); border-color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div id="portal-chrome-top"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <div class="eyebrow">Anti-Touting &amp; Revenue Protection</div>
+      <h1>Verify a Demand Notice &amp; Official Fee Schedule</h1>
+      <p class="lead">Before paying any local government levy, demand notice, or shop permit in Oshodi-Isolo, verify the reference number here and check the approved plain-English fee table so you never pay touts or unauthorized collectors.</p>
+      <div class="tool-tabs">
+        <a class="tool-tab" href="/portal/projects.html">Projects Map</a>
+        <a class="tool-tab" href="/portal/ward-finder.html">LGA vs. LCDA Street Finder</a>
+        <a class="tool-tab active" href="/portal/verify.html">Verify Notice &amp; Fees</a>
+        <a class="tool-tab" href="/portal/report.html">Report a Street Issue</a>
+        <a class="tool-tab" href="/portal/apply.html">Apply Online</a>
+        <a class="tool-tab" href="/portal/phc.html">PHCs &amp; Welfare</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Notice / Receipt Verifier -->
+    <div class="card verify-box">
+      <h2>Instant Demand Notice &amp; Receipt Verification</h2>
+      <p class="muted" style="margin-bottom:14px;">Enter the Reference Code or QR Receipt ID printed on any Oshodi-Isolo Local Government demand notice or payment receipt.</p>
+      <form id="verifyForm" class="verify-row">
+        <input id="refInput" type="text" placeholder="e.g. OSH-REV-2026-4812" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary">Verify Notice</button>
+      </form>
+      <div class="sample-chips">
+        <span class="muted">Try sample codes:</span>
+        <button type="button" class="sample-chip" data-code="OSH-REV-2026-4812">OSH-REV-2026-4812 (Valid)</button>
+        <button type="button" class="sample-chip" data-code="OSH-MKT-2026-1094">OSH-MKT-2026-1094 (Valid)</button>
+        <button type="button" class="sample-chip" data-code="FAKE-9921-TOUT">FAKE-9921-TOUT (Unverified)</button>
+      </div>
+      <div id="verifyResult" class="result-panel" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Official Fee Schedule -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+      <div>
+        <h2 style="font-size:1.35rem;font-weight:800;">Transparent Official Fee Table (2026/2027)</h2>
+        <p class="muted">Approved council fees payable ONLY into official Oshodi-Isolo Local Government revenue accounts (never cash to unauthorized middlemen).</p>
+      </div>
+      <input id="feeSearch" type="search" placeholder="Filter fees (e.g. Marriage, Shop, Birth)..." style="padding:9px 13px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);min-width:250px;font-family:var(--font);" />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Service / Permit</th>
+            <th>Department</th>
+            <th>Official Fee (₦)</th>
+            <th>Processing Time</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="feeTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="help-strip">
+      <div>
+        <strong>Suspicious collector or fake demand notice at your shop?</strong>
+        <div class="muted">Snap a photo of the notice and report it confidentially to the Revenue Compliance Desk on WhatsApp or via our issue reporter.</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="/portal/report.html" class="btn btn-primary">Report Fake Notice</a>
+        <a href="tel:+23414931800" class="btn btn-outline">Call Revenue Desk: +234 1 493 1800</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="portal-chrome-bottom"></div>
+  <script src="/portal/portal.js"></script>
+  <script>
+    OshodiPortal.renderChrome("verify");
+
+    const REGISTRY = {
+      "OSH-REV-2026-4812": {
+        type: "Shop & Trade Permit (Annual Renewal)",
+        business: "Adebayo Fabrics & Textiles, Bolade Market Stall B-14",
+        ward: "Oshodi / Bolade",
+        amount: "₦15,000",
+        status: "VERIFIED OFFICIAL NOTICE — PAID",
+        issued: "12 Nov 2026",
+        validUntil: "31 Dec 2027"
+      },
+      "OSH-MKT-2026-1094": {
+        type: "Lock-Up Shop Signage & Radio/TV Permit",
+        business: "Chinedu Auto Spares, Ladipo / Oshodi Axis",
+        ward: "Orile Oshodi",
+        amount: "₦25,000",
+        status: "VERIFIED OFFICIAL NOTICE — ACTIVE",
+        issued: "04 Dec 2026",
+        validUntil: "31 Dec 2027"
+      },
+      "OSH-MAR-2026-0731": {
+        type: "Statutory Marriage Registry Receipt",
+        business: "Bolade Secretariat Marriage Registry",
+        ward: "Oshodi / Bolade",
+        amount: "₦21,000",
+        status: "VERIFIED OFFICIAL RECEIPT",
+        issued: "19 Dec 2026",
+        validUntil: "Valid permanently"
+      }
+    };
+
+    const FEES = [
+      { name: "Local Government Identification Certificate (School / NYSC / Job)", dept: "Administration & Registry", fee: "₦2,500", time: "Same day (with pre-application)", link: "/portal/apply.html?tab=lgid", cta: "Pre-Apply" },
+      { name: "Birth Registration (Children 0–17 years)", dept: "Civil Registry / PHCs", fee: "Free (NPC Statutory)", time: "Same day", link: "/portal/phc.html", cta: "Find PHC" },
+      { name: "Certified Birth / Death Attestation Extract", dept: "Civil Registry, Bolade", fee: "₦3,000", time: "24–48 hours", link: "/portal/apply.html?tab=lgid", cta: "Book Slot" },
+      { name: "Statutory Marriage Notice & Solemnization", dept: "Marriage Registry, Bolade", fee: "₦21,000", time: "21-day statutory notice", link: "/portal/apply.html?tab=marriage", cta: "Check Dates" },
+      { name: "Small Kiosk / Market Stall Annual Permit", dept: "Revenue & Markets Unit", fee: "₦10,000 / year", time: "24 hours", link: "/portal/apply.html?tab=shop", cta: "Apply" },
+      { name: "Standard Lock-Up Shop Trade & Radio/TV Permit", dept: "Revenue & Markets Unit", fee: "₦15,000 – ₦25,000 / year", time: "24–48 hours", link: "/portal/apply.html?tab=shop", cta: "Apply" },
+      { name: "Food Handler Medical Fitness Certificate", dept: "Environmental Health", fee: "₦5,000 / year", time: "Same day at PHC", link: "/portal/phc.html", cta: "Locate PHC" },
+      { name: "Oshodi-Isolo Youth Tech Hub (Software, AI, Cybersecurity)", dept: "ICT & Youth Development", fee: "Free (Council Sponsored)", time: "Cohort admissions", link: "/portal/apply.html?tab=techhub", cta: "Apply Free" },
+      { name: "Community Development Association (CDA) Registration", dept: "Agriculture & Social Services", fee: "₦10,000 (one-time)", time: "5 working days", link: "/connect", cta: "Enquire" }
+    ];
+
+    function checkCode(code) {
+      const clean = code.trim().toUpperCase();
+      const box = document.getElementById("verifyResult");
+      if (!clean) return;
+      const rec = REGISTRY[clean];
+      if (rec) {
+        box.className = "result-panel ok";
+        box.innerHTML = `
+          <div style="font-weight:800;font-size:15px;color:var(--success);margin-bottom:6px;">&#10004; ${rec.status}</div>
+          <div><strong>Reference:</strong> ${clean}</div>
+          <div><strong>Permit Type:</strong> ${rec.type}</div>
+          <div><strong>Issued To:</strong> ${rec.business} (${rec.ward})</div>
+          <div><strong>Official Amount:</strong> ${rec.amount} &bull; <strong>Issued:</strong> ${rec.issued} &bull; <strong>Valid Until:</strong> ${rec.validUntil}</div>
+        `;
+      } else {
+        box.className = "result-panel bad";
+        box.innerHTML = `
+          <div style="font-weight:800;font-size:15px;color:var(--danger);margin-bottom:6px;">&#9888; UNVERIFIED NOTICE — DO NOT PAY CASH</div>
+          <p style="font-size:14px;">Reference <strong>${clean}</strong> was not found in the official Oshodi-Isolo Local Government Revenue Registry. Do not hand cash to any collector. Call <strong>+234 1 493 1800</strong> or report a photo of this notice immediately.</p>
+          <div style="margin-top:10px;"><a href="/portal/report.html" class="btn btn-primary" style="padding:8px 14px;font-size:13px;">Report Suspected Tout / Fake Notice</a></div>
+        `;
+      }
+    }
+
+    document.getElementById("verifyForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      checkCode(document.getElementById("refInput").value);
+    });
+    document.querySelectorAll(".sample-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const c = btn.getAttribute("data-code");
+        document.getElementById("refInput").value = c;
+        checkCode(c);
+      });
+    });
+
+    function renderFees(q) {
+      const low = (q || "").trim().toLowerCase();
+      const rows = FEES.filter(f => !low || f.name.toLowerCase().includes(low) || f.dept.toLowerCase().includes(low));
+      document.getElementById("feeTableBody").innerHTML = rows.map(f => `
+        <tr>
+          <td><strong>${f.name}</strong></td>
+          <td class="muted">${f.dept}</td>
+          <td><strong style="color:var(--accent);">${f.fee}</strong></td>
+          <td class="muted">${f.time}</td>
+          <td><a href="${f.link}" class="btn btn-outline" style="padding:6px 12px;font-size:12.5px;">${f.cta}</a></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="muted">No matching fee found.</td></tr>`;
+    }
+    document.getElementById("feeSearch").addEventListener("input", e => renderFees(e.target.value));
+    renderFees("");
+  </script>
+</body>
+</html>

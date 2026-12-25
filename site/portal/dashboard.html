@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive Dashboard &amp; Press Room | Oshodi-Isolo Local Government</title>
+  <link href="/vendor/fonts/plus-jakarta-sans.css" rel="stylesheet" />
+  <link href="/portal/portal.css" rel="stylesheet" />
+  <style>
+    .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 11px; font-size: 13.5px; }
+    .bar-label { width: 170px; font-weight: 600; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 10px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .bar-val { width: 38px; text-align: right; font-weight: 800; }
+    .status-select {
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div id="portal-chrome-top"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <div class="eyebrow">Executive Leadership View &bull; Chairman &amp; Council Manager</div>
+      <h1>Oshodi-Isolo Digital Executive Dashboard &amp; Press Room</h1>
+      <p class="lead">Live operational command view for Executive Chairman Otunba Kehinde Al-Maroof Oloyede and Council Manager Mr. Abiodun Osineye — tracking citizen street reports, pre-applications, ward hotspots, and press assets in real time.</p>
+      <div class="tool-tabs">
+        <a class="tool-tab" href="/portal/projects.html">Projects Map</a>
+        <a class="tool-tab" href="/portal/ward-finder.html">Street Finder</a>
+        <a class="tool-tab" href="/portal/verify.html">Notice Verifier</a>
+        <a class="tool-tab" href="/portal/report.html">Report Issue</a>
+        <a class="tool-tab" href="/portal/apply.html">Pre-Apply</a>
+        <a class="tool-tab active" href="/portal/dashboard.html">Executive Dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Executive KPI Strip -->
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Live Citizen Tickets</div>
+        <div style="font-size:30px;font-weight:800;margin-top:4px;" id="kpiTickets">0</div>
+        <div class="muted" style="font-size:12px;">Synced with FixOshodi form</div>
+      </div>
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Resolved Rate</div>
+        <div style="font-size:30px;font-weight:800;color:var(--success);margin-top:4px;" id="kpiResolved">0%</div>
+        <div class="muted" style="font-size:12px;">Works &amp; Environment SLA</div>
+      </div>
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Online Pre-Applications</div>
+        <div style="font-size:30px;font-weight:800;color:var(--accent);margin-top:4px;" id="kpiApps">0</div>
+        <div class="muted" style="font-size:12px;">LGA ID, Marriage, Permits &amp; Tech Hub</div>
+      </div>
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Notice Checks (Weekly)</div>
+        <div style="font-size:30px;font-weight:800;color:var(--gold);margin-top:4px;">318</div>
+        <div class="muted" style="font-size:12px;">Anti-touting QR/ref lookups</div>
+      </div>
+    </div>
+
+    <!-- Top Reported Issues Chart + Press Room -->
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <h2>Top Reported Citizen Issues (This Week)</h2>
+        <p class="muted" style="margin-bottom:16px;">Auto-calculated from live tickets submitted via FixOshodi.</p>
+        <div id="issueChart"></div>
+      </div>
+
+      <div class="card">
+        <h2>Executive Media &amp; Press Room</h2>
+        <p class="muted" style="margin-bottom:14px;">Verified assets for journalists, bloggers, and council media officers.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface-subtle);border-radius:10px;">
+            <div><strong>Official Oshodi-Isolo LGA Crest (Vector SVG)</strong><div class="muted" style="font-size:12px;">Print &amp; digital ready</div></div>
+            <a href="/assets/oshodi-lga-logo.svg" download class="btn btn-outline" style="padding:6px 12px;font-size:12.5px;">Download</a>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface-subtle);border-radius:10px;">
+            <div><strong>Executive Chairman Official Portrait</strong><div class="muted" style="font-size:12px;">Otunba Kehinde Al-Maroof Oloyede</div></div>
+            <a href="/assets/officials/chairman.jpg" download class="btn btn-outline" style="padding:6px 12px;font-size:12.5px;">Download</a>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface-subtle);border-radius:10px;">
+            <div><strong>Latest Official Press Releases &amp; Speeches</strong><div class="muted" style="font-size:12px;">2027 Budget, Infrastructure, PHCs &amp; Tech Hub</div></div>
+            <a href="/news/all/1" class="btn btn-primary" style="padding:6px 12px;font-size:12.5px;">Open Newsroom</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Street Issue Queue (with status toggle for Chairman/Council Manager) -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+      <h2 style="font-size:1.25rem;font-weight:800;">Live Street Issue Queue (Actionable)</h2>
+      <a href="/portal/report.html" class="btn btn-primary" style="padding:8px 14px;font-size:13px;">+ Log Test Ticket</a>
+    </div>
+    <div class="table-wrap" style="margin-bottom:28px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket ID</th>
+            <th>Issue Type</th>
+            <th>Ward &amp; Location</th>
+            <th>Assigned Dept</th>
+            <th>Status (Update Live)</th>
+          </tr>
+        </thead>
+        <tbody id="ticketsTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Live Pre-Application Queue -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+      <h2 style="font-size:1.25rem;font-weight:800;">Recent Online Pre-Applications &amp; Slot Bookings</h2>
+      <a href="/portal/apply.html" class="btn btn-outline" style="padding:8px 14px;font-size:13px;">+ New Pre-Application</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ref ID</th>
+            <th>Service</th>
+            <th>Applicant</th>
+            <th>Ward</th>
+            <th>Booked Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="appsTableBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div id="portal-chrome-bottom"></div>
+  <script src="/portal/portal.js"></script>
+  <script>
+    OshodiPortal.renderChrome("dashboard");
+
+    const SEED_TICKETS = [
+      { id: "OSH-2027-1402", type: "Faulty Solar Streetlight", ward: "Shogunle", street: "Post Office Bus Stop, Agege Motor Rd", dept: "Works & Infrastructure", status: "Resolved", date: "22 Dec 2026" },
+      { id: "OSH-2027-1418", type: "Blocked Drainage / Gutter", ward: "Mafoluku", street: "Old Ewu Road by Makinde", dept: "Environmental Health", status: "Team Dispatched", date: "24 Dec 2026" },
+      { id: "OSH-2027-1425", type: "Uncollected Refuse Heap", ward: "Orile Oshodi", street: "Oja-Oke Market Entrance", dept: "Environmental Health", status: "Scheduled", date: "25 Dec 2026" }
+    ];
+    const SEED_APPS = [
+      { id: "APP-2027-3011", service: "LGA Identification Certificate", name: "Tunde Balogun", ward: "Mafoluku", date: "2026-12-28", status: "Slot Confirmed" },
+      { id: "APP-2027-3019", service: "Oshodi Tech Hub (Cohort 1)", name: "Chidinma Okafor", ward: "Okota", date: "2026-12-29", status: "Shortlisted" },
+      { id: "APP-2027-3024", service: "Marriage Registry Booking", name: "Segun & Funke Adebayo", ward: "Oshodi / Bolade", date: "2027-01-09", status: "Notice Active" }
+    ];
+
+    function renderDashboard() {
+      const tickets = OshodiPortal.getStore("oshodi_tickets", SEED_TICKETS);
+      const apps = OshodiPortal.getStore("oshodi_applications", SEED_APPS);
+
+      const resolved = tickets.filter(t => t.status === "Resolved").length;
+      document.getElementById("kpiTickets").textContent = tickets.length;
+      document.getElementById("kpiResolved").textContent = tickets.length ? Math.round((resolved / tickets.length) * 100) + "%" : "0%";
+      document.getElementById("kpiApps").textContent = apps.length;
+
+      // Issue breakdown chart
+      const counts = {};
+      tickets.forEach(t => { counts[t.type] = (counts[t.type] || 0) + 1; });
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const maxVal = Math.max(1, ...entries.map(e => e[1]));
+      document.getElementById("issueChart").innerHTML = entries.map(([label, cnt]) => `
+        <div class="bar-row">
+          <div class="bar-label">${label}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((cnt / maxVal) * 100)}%"></div></div>
+          <div class="bar-val">${cnt}</div>
+        </div>
+      `).join("");
+
+      // Tickets table
+      document.getElementById("ticketsTableBody").innerHTML = tickets.map((t, idx) => `
+        <tr>
+          <td><strong>${t.id}</strong><div class="muted" style="font-size:11.5px;">${t.date || ""}</div></td>
+          <td>${t.type}</td>
+          <td><strong>${t.ward}</strong><div class="muted" style="font-size:12px;">${t.street}</div></td>
+          <td class="muted">${t.dept}</td>
+          <td>
+            <select class="status-select" data-idx="${idx}">
+              ${["Logged — Routed", "Scheduled", "Team Dispatched", "Resolved"].map(s => `<option ${t.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll(".status-select").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const idx = Number(sel.dataset.idx);
+          const cur = OshodiPortal.getStore("oshodi_tickets", SEED_TICKETS);
+          if (cur[idx]) {
+            cur[idx].status = sel.value;
+            OshodiPortal.saveStore("oshodi_tickets", cur);
+            renderDashboard();
+          }
+        });
+      });
+
+      // Applications table
+      document.getElementById("appsTableBody").innerHTML = apps.map(a => `
+        <tr>
+          <td><strong>${a.id}</strong></td>
+          <td>${a.service}</td>
+          <td>${a.name}</td>
+          <td>${a.ward}</td>
+          <td>${a.date}</td>
+          <td><span class="badge badge-green">${a.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    renderDashboard();
+  </script>
+</body>
+</html>
