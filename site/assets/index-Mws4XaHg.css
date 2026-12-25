@@ -1049,3 +1049,39 @@ select.osh-input:focus{
 .osh-demo-bar span{color:var(--text-muted)}
 
 .appHeader .parentName:focus-visible{outline:2px solid var(--brand-ink,#0f4531);outline-offset:4px;border-radius:6px;}
+
+/* === ROUND 2 A11Y & HOME DEMO RIBBON === */
+.appHeader .navigation .seth_nav .parentName.keyboard-open .hovering,
+.appHeader .navigation .button__search .parentName.keyboard-open .hovering{
+  display:grid !important;
+}
+.services_card:focus-visible{
+  outline:2px solid var(--brand-ink,#0f4531);
+  outline-offset:3px;
+}
+.osh-home-demo-ribbon{
+  position:fixed;
+  top:116px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:9980;
+  max-width:calc(100vw - 32px);
+  padding:7px 16px;
+  border-radius:999px;
+  background:rgba(255,251,235,.96);
+  border:1px solid rgba(180,83,9,.35);
+  color:#78350f;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  font-size:12px;
+  line-height:1.4;
+  text-align:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.06);
+}
+:root[data-theme=dark] .osh-home-demo-ribbon{
+  background:rgba(36,28,16,.95);
+  border-color:rgba(251,191,36,.35);
+  color:#fde68a;
+}
+@media (max-width:640px){
+  .osh-home-demo-ribbon{top:106px;border-radius:10px;font-size:11.5px;padding:6px 12px;}
+}

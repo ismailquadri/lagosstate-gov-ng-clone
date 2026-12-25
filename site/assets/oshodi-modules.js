@@ -155,7 +155,7 @@ function renderProjects(root) {
     const rows = PROJECTS.filter(p => (w === "all" || p.ward === w) && (c === "all" || p.category === c) && (s === "all" || p.status === s));
     root.querySelector("#pGrid").innerHTML = rows.map(p => `
       <article class="osh-card">
-        <div class="osh-media" data-state="after">
+        <div class="osh-media" data-state="after" data-after="${p.img}" data-before="${p.beforeImg || '/assets/oshodi-night-poster.jpg'}" data-tag="${p.status} &middot; ${p.progress}%">
           <img src="${p.img}" alt="${p.title}" loading="lazy" />
           <span class="osh-media-tag">${p.status} &middot; ${p.progress}%</span>
           <button type="button" class="osh-ba-btn">Before / After</button>
@@ -177,7 +177,11 @@ function renderProjects(root) {
     root.querySelectorAll(".osh-ba-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const box = btn.closest(".osh-media");
+        const img = box.querySelector("img");
+        const tag = box.querySelector(".osh-media-tag");
         const isBefore = box.classList.toggle("is-before");
+        img.src = isBefore ? box.dataset.before : box.dataset.after;
+        tag.innerHTML = isBefore ? "Illustrative Before" : box.dataset.tag;
         btn.textContent = isBefore ? "Showing Before" : "Before / After";
       });
     });
@@ -518,7 +522,12 @@ function renderReport(root) {
       }
       const j = await resp.json();
       if (j?.data) rec = { ...rec, ...j.data };
-    } catch {}
+    } catch {
+      out.className = "osh-notice err";
+      out.style.display = "block";
+      out.innerHTML = `<div class="osh-notice-title">${ICONS.alert} Report Not Logged (Offline)</div><p class="osh-muted" style="margin-top:4px;">Could not reach the council server. Your draft is preserved — reconnect and retry, or call 01-493-1800.</p>`;
+      return;
+    }
 
     const list = getStore("oshodi_tickets", SEED_TICKETS);
     list.unshift(rec);
@@ -542,15 +551,17 @@ function renderReport(root) {
   async function renderTrackResult(q) {
     const list = getStore("oshodi_tickets", SEED_TICKETS);
     let idx = list.findIndex(t => t.id.toUpperCase() === q);
-    if (idx === -1) {
-      try {
-        const r = await fetch(`/api/v2/oshodi/submissions?type=tickets&id=${encodeURIComponent(q)}`);
-        if (r.ok) {
-          const j = await r.json();
-          if (j?.data) { list.unshift(j.data); saveStore("oshodi_tickets", list); idx = 0; }
+    try {
+      const r = await fetch(`/api/v2/oshodi/submissions?type=tickets&id=${encodeURIComponent(q)}`, { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        if (j?.data) {
+          if (idx === -1) { list.unshift(j.data); idx = 0; }
+          else { list[idx] = { ...list[idx], ...j.data }; }
+          saveStore("oshodi_tickets", list);
         }
-      } catch {}
-    }
+      }
+    } catch {}
     const out = root.querySelector("#tOut");
     if (idx === -1) {
       out.innerHTML = `<div class="osh-notice err">Ticket <strong>${q}</strong> not found. Try OSH-2027-1418.</div>`;
@@ -567,14 +578,22 @@ function renderReport(root) {
       </div>`;
     const btn = out.querySelector("#tAppealBtn");
     if (btn) {
-      btn.addEventListener("click", () => {
-        list[idx].escalated = true;
-        list[idx].status = "Escalated — Council Manager";
-        list[idx].escalationNote = "Resident formally appealed for supervisory review (" + new Date().toLocaleDateString("en-GB") + ")";
-        saveStore("oshodi_tickets", list);
-        fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: list[idx].id, status: list[idx].status, escalated: true, escalationNote: list[idx].escalationNote }) }).catch(() => {});
-        renderRecent();
-        renderTrackResult(q);
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        const note = "Resident formally appealed for supervisory review (" + new Date().toLocaleDateString("en-GB") + ")";
+        try {
+          const r = await fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: list[idx].id, status: "Escalated — Council Manager", escalated: true, escalationNote: note }) });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          list[idx].escalated = true;
+          list[idx].status = "Escalated — Council Manager";
+          list[idx].escalationNote = note;
+          saveStore("oshodi_tickets", list);
+          renderRecent();
+          renderTrackResult(q);
+        } catch {
+          btn.disabled = false;
+          out.insertAdjacentHTML("beforeend", `<div class="osh-notice err" style="margin-top:8px;">Could not submit escalation — check your connection and retry.</div>`);
+        }
       });
     }
   }
@@ -970,7 +989,7 @@ function renderServicePage(root, key) {
       serviceKey: key,
       service: cfg.title,
       fee: cfg.fee,
-      location: extra2 || cfg.location,
+      location: (key === "techhub" && extra2) ? extra2 : cfg.location,
       name,
       phone,
       ward,
@@ -999,7 +1018,13 @@ function renderServicePage(root, key) {
       }
       const j = await resp.json();
       if (j?.data?.id) ref = j.data.id;
-    } catch {}
+    } catch {
+      out.className = "osh-notice err";
+      out.style.display = "block";
+      out.innerHTML = `<div class="osh-notice-title">${ICONS.alert} Booking Not Confirmed (Offline)</div><p class="osh-muted" style="margin-top:4px;">Could not reach the council server. Your details are preserved — reconnect and retry.</p>`;
+      btn.disabled = false;
+      return;
+    }
 
     const apps = getStore("oshodi_applications", SEED_APPS);
     apps.unshift({ id: ref, service: cfg.title, name, ward, date, slot, detailPrimary: extra1, detailSecondary: extra2, docs, status: "Slot Confirmed" });
@@ -1028,13 +1053,12 @@ function renderServicePage(root, key) {
   root.querySelector("#aTrackForm").addEventListener("submit", async e => {
     e.preventDefault();
     const q = root.querySelector("#aTrackIn").value.trim().toUpperCase();
-    let hit = getStore("oshodi_applications", SEED_APPS).find(a => a.id.toUpperCase() === q);
-    if (!hit) {
-      try {
-        const r = await fetch(`/api/v2/oshodi/submissions?type=apps&id=${encodeURIComponent(q)}`);
-        if (r.ok) { const j = await r.json(); if (j?.data) hit = j.data; }
-      } catch {}
-    }
+    let hit = null;
+    try {
+      const r = await fetch(`/api/v2/oshodi/submissions?type=apps&id=${encodeURIComponent(q)}`, { cache: "no-store" });
+      if (r.ok) { const j = await r.json(); if (j?.data) hit = j.data; }
+    } catch {}
+    if (!hit) hit = getStore("oshodi_applications", SEED_APPS).find(a => a.id.toUpperCase() === q);
     root.querySelector("#aTrackOut").innerHTML = hit
       ? `<div class="osh-notice ok"><div class="osh-notice-title">${hit.id} &middot; ${hit.status}</div><div class="osh-muted" style="margin-top:4px;">${hit.name} — ${hit.service} (${hit.date}${hit.slot ? ", " + hit.slot : ""})</div></div>`
       : `<div class="osh-notice err">Reference <strong>${q}</strong> not found. Try APP-2027-3019.</div>`;
@@ -1289,21 +1313,47 @@ function renderDashboard(root) {
           </table>
         </div>`;
       body.querySelector("#dSel").addEventListener("change", e => { deptFilter = e.target.value; renderWorkspace(); });
-      body.querySelectorAll(".op-status").forEach(sel => sel.addEventListener("change", () => {
+      body.querySelectorAll(".op-status").forEach(sel => sel.addEventListener("change", async () => {
         const list = getStore("oshodi_tickets", SEED_TICKETS);
         const t = list[Number(sel.dataset.i)];
-        t.status = sel.value;
-        if (t.status === "Resolved") { t.escalated = false; t.resolvedAt = new Date().toISOString(); }
-        saveStore("oshodi_tickets", list);
-        fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: t.id, status: t.status }) }).catch(() => {});
-        renderWorkspace();
+        const prev = t.status;
+        const nextStatus = sel.value;
+        sel.disabled = true;
+        try {
+          const r = await fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: t.id, status: nextStatus }) });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const j = await r.json();
+          t.status = j?.data?.status || nextStatus;
+          if (t.status === "Resolved") { t.escalated = false; t.resolvedAt = j?.data?.resolvedAt || new Date().toISOString(); }
+          saveStore("oshodi_tickets", list);
+          renderWorkspace();
+        } catch {
+          sel.value = prev;
+          sel.disabled = false;
+          const existingErr = body.querySelector("#opErr");
+          if (existingErr) existingErr.remove();
+          body.insertAdjacentHTML("afterbegin", `<div id="opErr" class="osh-notice err" style="margin-bottom:16px;"><div class="osh-notice-title">${ICONS.alert} Status Update Failed</div><p class="osh-muted" style="margin-top:4px;">Could not save status change for <strong>${t.id}</strong> to the server. Status remains <strong>${prev}</strong>.</p></div>`);
+        }
       }));
-      body.querySelectorAll(".op-assign").forEach(sel => sel.addEventListener("change", () => {
+      body.querySelectorAll(".op-assign").forEach(sel => sel.addEventListener("change", async () => {
         const list = getStore("oshodi_tickets", SEED_TICKETS);
         const t = list[Number(sel.dataset.i)];
-        t.assignee = sel.value;
-        saveStore("oshodi_tickets", list);
-        fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: t.id, assignee: t.assignee }) }).catch(() => {});
+        const prev = t.assignee || "Unassigned";
+        const nextAssignee = sel.value;
+        sel.disabled = true;
+        try {
+          const r = await fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: t.id, assignee: nextAssignee }) });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          t.assignee = nextAssignee;
+          saveStore("oshodi_tickets", list);
+          sel.disabled = false;
+        } catch {
+          sel.value = prev;
+          sel.disabled = false;
+          const existingErr = body.querySelector("#opErr");
+          if (existingErr) existingErr.remove();
+          body.insertAdjacentHTML("afterbegin", `<div id="opErr" class="osh-notice err" style="margin-bottom:16px;"><div class="osh-notice-title">${ICONS.alert} Assignment Failed</div><p class="osh-muted" style="margin-top:4px;">Could not assign <strong>${t.id}</strong> on the server. Assignment remains <strong>${prev}</strong>.</p></div>`);
+        }
       }));
     }
 

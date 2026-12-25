@@ -48,8 +48,8 @@
 
     </script>
 
-    <script type="module" crossorigin src="/assets/index-B73jjjB-.js?v=oshodi23"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-Mws4XaHg.css?v=oshodi23">
+    <script type="module" crossorigin src="/assets/index-B73jjjB-.js?v=oshodi24"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Mws4XaHg.css?v=oshodi24">
     <script>
     (function(){
       var tabMap = { techhub: "/tech-hub", lgid: "/lga-id", marriage: "/marriage-registry", shop: "/shop-permit" };
@@ -57,20 +57,58 @@
       if (t && tabMap[t] && (window.location.pathname === "/" || window.location.pathname === "")) {
         window.location.replace(tabMap[t]);
       }
-      function enhanceNav(){
+      function enhanceA11y(){
         document.querySelectorAll(".appHeader .parentName").forEach(function(el){
           if (el.getAttribute("tabindex") !== "0") {
             el.setAttribute("tabindex", "0");
             el.setAttribute("role", "button");
+            var isGov = el.getAttribute("name") === "government";
+            if (isGov) el.setAttribute("aria-expanded", "false");
             el.addEventListener("keydown", function(ev){
-              if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); el.click(); }
+              if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                if (isGov) {
+                  var open = el.classList.toggle("keyboard-open");
+                  el.setAttribute("aria-expanded", open ? "true" : "false");
+                } else {
+                  el.click();
+                }
+              } else if (ev.key === "Escape" && isGov) {
+                el.classList.remove("keyboard-open");
+                el.setAttribute("aria-expanded", "false");
+              }
+            });
+          }
+        });
+        document.querySelectorAll(".services_card").forEach(function(card){
+          if (card.getAttribute("tabindex") !== "0") {
+            card.setAttribute("tabindex", "0");
+            card.setAttribute("role", "link");
+            card.addEventListener("keydown", function(ev){
+              if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); card.click(); }
             });
           }
         });
       }
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", enhanceNav);
-      else enhanceNav();
-      new MutationObserver(enhanceNav).observe(document.documentElement, { childList: true, subtree: true });
+      function ensureHomeDemoBar(){
+        var isHome = window.location.pathname === "/" || window.location.pathname === "";
+        var bar = document.getElementById("oshHomeDemoBar");
+        if (isHome && !bar && document.body) {
+          bar = document.createElement("div");
+          bar.id = "oshHomeDemoBar";
+          bar.className = "osh-home-demo-ribbon";
+          bar.setAttribute("role", "status");
+          bar.innerHTML = "<strong>Concept Demonstration</strong> — Interactive Sparkr prototype using sample data. Do not submit real personal IDs or payments.";
+          document.body.appendChild(bar);
+        } else if (!isHome && bar) {
+          bar.remove();
+        }
+      }
+      function runAll(){ enhanceA11y(); ensureHomeDemoBar(); }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", runAll);
+      else runAll();
+      new MutationObserver(runAll).observe(document.documentElement, { childList: true, subtree: true });
+      window.addEventListener("popstate", ensureHomeDemoBar);
     })();
   </script>
 </head>

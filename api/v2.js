@@ -129,12 +129,36 @@ export default function handler(req, res) {
       const kind = body.kind === "ticket" ? "tickets" : "apps";
       const prefix = kind === "tickets" ? "OSH" : "APP";
 
+      const VALID_SLOTS = new Set(["09:00 AM – 10:30 AM", "11:00 AM – 01:00 PM", "02:00 PM – 03:30 PM"]);
+      const HOLIDAYS = new Set(["2026-12-25", "2026-12-26", "2027-01-01"]);
+
       if (kind === "apps") {
         if (!String(body.name || "").trim() || !String(body.service || "").trim() || !String(body.date || "").trim()) {
           return res.status(400).json({ status: "error", message: "Missing required application fields (name, service, date)." });
         }
         if (!isValidPhone(body.phone)) {
           return res.status(400).json({ status: "error", message: "Invalid phone number format. Enter 10–14 digits (e.g. 0803 000 0000)." });
+        }
+        const dateStr = String(body.date).trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+          return res.status(400).json({ status: "error", message: "Invalid date format. Use YYYY-MM-DD." });
+        }
+        const [yy, mm, dd] = dateStr.split("-").map(Number);
+        const dt = new Date(Date.UTC(yy, mm - 1, dd));
+        if (dt.getUTCFullYear() !== yy || dt.getUTCMonth() !== mm - 1 || dt.getUTCDate() !== dd) {
+          return res.status(400).json({ status: "error", message: "Invalid calendar date." });
+        }
+        const dow = dt.getUTCDay();
+        if (dow === 0 || dow === 6 || HOLIDAYS.has(dateStr)) {
+          return res.status(400).json({ status: "error", message: "Secretariat is open Monday–Friday (excluding public holidays). Select a weekday." });
+        }
+        const slotStr = String(body.slot || "").trim();
+        if (!VALID_SLOTS.has(slotStr)) {
+          return res.status(400).json({ status: "error", message: "Invalid time slot selected." });
+        }
+        const slotCount = LIVE_SUBMISSIONS.apps.filter(a => a.service === body.service && a.date === dateStr && a.slot === slotStr).length;
+        if (slotCount >= 10) {
+          return res.status(409).json({ status: "error", message: "Selected time slot is full. Please choose another slot or date." });
         }
         const dupSlot = LIVE_SUBMISSIONS.apps.find(a =>
           String(a.name || "").trim().toLowerCase() === String(body.name).trim().toLowerCase() &&
