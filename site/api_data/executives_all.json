@@ -8,7 +8,7 @@
       "position": "Executive Chairman, Oshodi-Isolo Local Government",
       "email": "chairman@oshodiisolo.lg.gov.ng",
       "phone": "1",
-      "photo": "/assets/officials/official-01.svg",
+      "photo": "/assets/officials/chairman.jpg",
       "content": "<p><strong>Otunba Kehinde Al-Maroof Oloyede</strong> (popularly known as <em>Kendoo</em>) is the Executive Chairman of Oshodi-Isolo Local Government Area, Lagos State. Re-elected and inaugurated for a second term in August 2025, his administration is recognized by the Federal Government's Bureau of Public Service Reforms (BPSR) as <em>Digital Local Government Chairman of the Year</em>.</p><p>His development agenda prioritizes aggressive inner-road construction and drainage rehabilitation across all 11 wards, modern Primary Health Centres, free school rides and educational supplies for public primary school pupils, youth digital and vocational empowerment in partnership with UNDP, and transparent grassroots governance from the Bolade Secretariat.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
@@ -19,29 +19,29 @@
       "position": "Vice Chairman, Oshodi-Isolo Local Government",
       "email": "vicechairman@oshodiisolo.lg.gov.ng",
       "phone": "2",
-      "photo": "/assets/officials/official-02.svg",
+      "photo": "/assets/officials/vice-chairman.jpg",
       "content": "<p><strong>Hon. Islamiyyat Aregbe</strong> serves as the Vice Chairman of Oshodi-Isolo Local Government and Financial Secretary of the Conference of Lagos Council Vice Chairmen. She coordinates community welfare, market engagement, women's economic empowerment, and intergovernmental partnerships across Oshodi-Isolo.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
     },
     {
       "_id": "oshodi-exec-03",
-      "fullname": "Office of the Secretary to the Local Government (SLG)",
+      "fullname": "Hon. Smart Akinleye",
       "position": "Secretary to the Local Government (SLG)",
       "email": "slg@oshodiisolo.lg.gov.ng",
       "phone": "3",
-      "photo": "/assets/officials/official-03.svg",
+      "photo": "/assets/officials/slg.jpg",
       "content": "<p>The Secretary to the Local Government coordinates cabinet affairs, policy implementation, inter-departmental synergy, and official communications between the Executive Council and the 11 wards of Oshodi-Isolo Local Government.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
     },
     {
       "_id": "oshodi-exec-04",
-      "fullname": "Office of the Council Manager",
+      "fullname": "Mr. Abiodun Osineye",
       "position": "Council Manager & Head of Administration",
       "email": "councilmanager@oshodiisolo.lg.gov.ng",
       "phone": "4",
-      "photo": "/assets/officials/official-04.svg",
+      "photo": "/assets/officials/council-manager.jpg",
       "content": "<p>The Council Manager leads the civil service administration at Oshodi-Isolo Local Government Secretariat, Oyetayo Street, Bolade, ensuring efficient public service delivery, staff welfare, and regulatory compliance.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
@@ -52,7 +52,7 @@
       "position": "Leader of the House, Oshodi-Isolo Legislative Council",
       "email": "legislature@oshodiisolo.lg.gov.ng",
       "phone": "5",
-      "photo": "/assets/officials/official-05.svg",
+      "photo": "/assets/officials/legislative-leader.jpg",
       "content": "<p>Presides over the Oshodi-Isolo Legislative Arm comprising elected Councillors from all constituent wards, responsible for enacting local bye-laws, approving annual budgets, and exercising oversight on council projects.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
@@ -63,7 +63,7 @@
       "position": "Supervisory Councillor, Works & Infrastructure",
       "email": "works@oshodiisolo.lg.gov.ng",
       "phone": "6",
-      "photo": "/assets/officials/official-06.svg",
+      "photo": "/assets/officials/works.jpg",
       "content": "<p>Oversees inner-road construction, interlocking paving, culvert and drainage desilting, street lighting, and public building rehabilitation across Bolade, Mafoluku, Shogunle, Ewutuntun, and Isolo corridors.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
@@ -74,7 +74,7 @@
       "position": "Supervisory Councillor, Primary Health Care",
       "email": "health@oshodiisolo.lg.gov.ng",
       "phone": "7",
-      "photo": "/assets/officials/official-07.svg",
+      "photo": "/assets/officials/health.jpg",
       "content": "<p>Directs Primary Health Centres (PHCs), maternal and child health initiatives, routine immunization drives, free medical outreaches, and public health emergency preparedness in Oshodi-Isolo LGA.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
@@ -85,7 +85,7 @@
       "position": "Supervisory Councillor, Education & Library Services",
       "email": "education@oshodiisolo.lg.gov.ng",
       "phone": "8",
-      "photo": "/assets/officials/official-08.svg",
+      "photo": "/assets/officials/education.jpg",
       "content": "<p>Champions primary school infrastructure upgrades, free school rides, distribution of uniforms, bags, and textbooks, GCE/JAMB bursary support, and community library services across Oshodi-Isolo.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
@@ -96,7 +96,7 @@
       "position": "Supervisory Councillor, Environment & Sanitation",
       "email": "environment@oshodiisolo.lg.gov.ng",
       "phone": "9",
-      "photo": "/assets/officials/official-09.svg",
+      "photo": "/assets/officials/environment.jpg",
       "content": "<p>Coordinates market sanitation, waste management enforcement, drainage clearance, and tree planting across Oshodi Market, Bolade, Mafoluku, and Shogunle.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
@@ -107,7 +107,7 @@
       "position": "Supervisory Councillor, Youth, Sports & Empowerment",
       "email": "youth@oshodiisolo.lg.gov.ng",
       "phone": "10",
-      "photo": "/assets/officials/official-10.svg",
+      "photo": "/assets/officials/youth.jpg",
       "content": "<p>Leads UNDP-backed youth vocational and digital skills programmes, artisan grants, grassroots sports tournaments, and CDA community partnerships.</p>",
       "createdAt": "2025-08-08T09:00:00.000Z",
       "updatedAt": "2026-12-24T09:00:00.000Z"
