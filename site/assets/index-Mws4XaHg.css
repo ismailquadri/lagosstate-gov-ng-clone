@@ -1014,3 +1014,12 @@ select.osh-input:focus{
   padding:0;
 }
 .osh-file-chip button:hover{color:#dc2626}
+
+.osh-role-strip{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:26px;
+}
+@media (max-width:1080px){.osh-role-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.osh-role-strip{grid-template-columns:1fr}}

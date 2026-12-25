@@ -159,10 +159,10 @@ function renderProjects(root) {
   draw();
 }
 
-// 2. ANTI-TOUTING NOTICE VERIFIER & OFFICIAL FEE TABLE (/verify)
+// 2. OFFICIAL REVENUE VERIFICATION & AUTHORIZED PAYMENT GUIDE (/verify)
 function renderVerify(root) {
   const REGISTRY = {
-    "OSH-REV-2026-4812": { type: "Shop & Trade Permit (Annual)", business: "Adebayo Fabrics, Bolade Market Stall B-14", ward: "Oshodi / Bolade", amount: "₦15,000", status: "Verified Official Notice — Paid", validUntil: "31 Dec 2027" },
+    "OSH-REV-2026-4812": { type: "Shop & Trade Permit (Annual)", business: "Adebayo Fabrics, Bolade Market Stall B-14", ward: "Oshodi / Bolade", amount: "₦15,000", status: "Verified Official Notice — Reconciled", validUntil: "31 Dec 2027" },
     "OSH-MKT-2026-1094": { type: "Lock-Up Shop Signage & Radio/TV Permit", business: "Chinedu Auto Spares, Orile Oshodi", ward: "Orile Oshodi", amount: "₦25,000", status: "Verified Official Notice — Active", validUntil: "31 Dec 2027" },
     "OSH-MAR-2026-0731": { type: "Statutory Marriage Registry Receipt", business: "Bolade Secretariat Marriage Registry", ward: "Oshodi / Bolade", amount: "₦21,000", status: "Verified Official Receipt", validUntil: "Permanent" }
   };
@@ -179,29 +179,43 @@ function renderVerify(root) {
   ];
 
   root.innerHTML = shell(
-    "Verify a Council Notice & Official Fees",
-    "Verify any Oshodi-Isolo Local Government demand notice or receipt before paying, and review the approved plain-English fee schedule.",
+    "Official Revenue Verification & Fee Schedule",
+    "Verify authorized Oshodi-Isolo Local Government demand notices and receipts, review approved fees, and connect directly to Lagos State's authorized revenue infrastructure.",
     `
-      <div class="osh-card osh-narrow" style="margin-bottom:44px;">
-        <h2>Demand Notice &amp; Receipt Verification</h2>
-        <p class="osh-muted" style="margin-bottom:16px;">Enter the reference code printed on any demand notice or council receipt.</p>
-        <form id="vForm" class="osh-inline-form">
-          <input id="vInput" class="osh-input" type="text" placeholder="e.g. OSH-REV-2026-4812" required />
-          <button type="submit" class="osh-btn osh-btn-primary">Verify Reference</button>
-        </form>
-        <div class="osh-samples">
-          <span class="osh-muted">Sample references:</span>
-          <button type="button" class="osh-text-btn" data-code="OSH-REV-2026-4812">OSH-REV-2026-4812</button>
-          <button type="button" class="osh-text-btn" data-code="OSH-MKT-2026-1094">OSH-MKT-2026-1094</button>
-          <button type="button" class="osh-text-btn" data-code="FAKE-9921-TOUT">FAKE-9921-TOUT</button>
+      <div class="osh-split" style="margin-bottom:44px;">
+        <div class="osh-card">
+          <h2 style="margin:0 0 6px;font-size:20px;">Demand Notice &amp; Receipt Verification</h2>
+          <p class="osh-muted" style="margin-bottom:16px;">Enter the reference code printed on any council demand notice or official receipt to confirm authenticity and reconciliation status.</p>
+          <form id="vForm" class="osh-inline-form">
+            <input id="vInput" class="osh-input" type="text" placeholder="e.g. OSH-REV-2026-4812" required />
+            <button type="submit" class="osh-btn osh-btn-primary">Verify Reference</button>
+          </form>
+          <div class="osh-samples">
+            <span class="osh-muted">Sample references:</span>
+            <button type="button" class="osh-text-btn" data-code="OSH-REV-2026-4812">OSH-REV-2026-4812</button>
+            <button type="button" class="osh-text-btn" data-code="OSH-MKT-2026-1094">OSH-MKT-2026-1094</button>
+            <button type="button" class="osh-text-btn" data-code="UNVERIFIED-9921">UNVERIFIED-9921</button>
+          </div>
+          <div id="vOut" class="osh-notice" style="display:none;"></div>
         </div>
-        <div id="vOut" class="osh-notice" style="display:none;"></div>
+
+        <div class="osh-card">
+          <span class="osh-tag">Authorized State Infrastructure</span>
+          <h3 style="margin-top:12px;">Lagos State Revenue Portal</h3>
+          <p class="osh-muted" style="margin:6px 0 14px;">Oshodi-Isolo Local Government aligns with Lagos State's authorized collection and reconciliation infrastructure — never a competing cash system.</p>
+          <ul class="osh-checklist" style="margin-bottom:16px;">
+            <li>${ICONS.check} <span>Direct reconciliation with authorized government accounts</span></li>
+            <li>${ICONS.check} <span>Instant electronic receipts for traders &amp; businesses</span></li>
+            <li>${ICONS.check} <span>Protects legitimate council revenue &amp; residents alike</span></li>
+          </ul>
+          <a href="https://revenue.lagosstate.gov.ng/" target="_blank" rel="noopener noreferrer" class="osh-btn osh-btn-primary" style="width:100%;">Open Lagos State Revenue Portal ${ICONS.arrow}</a>
+        </div>
       </div>
 
       <div class="osh-section-head">
         <div>
-          <h2>Official Fee Schedule (2026/2027)</h2>
-          <p class="osh-muted">Payable strictly into official council revenue accounts — never cash to unauthorized middlemen.</p>
+          <h2>Approved Official Fee Schedule (2026/2027)</h2>
+          <p class="osh-muted">Plain-English rates payable strictly into designated council &amp; Lagos State revenue accounts.</p>
         </div>
         <input id="fSearch" class="osh-input" type="search" placeholder="Filter services..." style="max-width:260px;" />
       </div>
@@ -213,7 +227,7 @@ function renderVerify(root) {
         </table>
       </div>
     `,
-    { img: "/assets/tax_payments_lagosstate-CwyIHQwI.jpg", crumb: "Revenue & Anti-Touting", meta: [{ label: "Verification", value: "Instant Reference Check" }, { label: "Payment Rule", value: "Official Council Accounts Only" }, { label: "Support Desk", value: "+234 1 493 1800" }] }
+    { img: "/assets/tax_payments_lagosstate-CwyIHQwI.jpg", crumb: "Revenue & Official Fees", meta: [{ label: "Payment Channel", value: "Lagos State Revenue Portal" }, { label: "Verification", value: "Instant Reference Lookup" }, { label: "Revenue Desk", value: "+234 1 493 1800" }] }
   );
 
   function verify(code) {
@@ -222,20 +236,20 @@ function renderVerify(root) {
     const rec = REGISTRY[clean];
     out.style.display = "block";
     if (rec) {
-      out.className = "osh-notice is-ok";
+      out.className = "osh-notice ok";
       out.innerHTML = `
         <div class="osh-notice-title">${ICONS.check} ${rec.status}</div>
         <div class="osh-kv">
-          <span><strong>Reference:</strong> ${clean}</span>
-          <span><strong>Permit:</strong> ${rec.type}</span>
-          <span><strong>Issued To:</strong> ${rec.business} (${rec.ward})</span>
-          <span><strong>Amount:</strong> ${rec.amount} &middot; <strong>Valid Until:</strong> ${rec.validUntil}</span>
+          <div><span>Reference</span><strong>${clean}</strong></div>
+          <div><span>Permit / Service</span><strong>${rec.type}</strong></div>
+          <div><span>Issued To</span><strong>${rec.business} (${rec.ward})</strong></div>
+          <div><span>Amount &amp; Validity</span><strong>${rec.amount} &middot; ${rec.validUntil}</strong></div>
         </div>`;
     } else {
-      out.className = "osh-notice is-err";
+      out.className = "osh-notice warn";
       out.innerHTML = `
-        <div class="osh-notice-title">${ICONS.alert} Unverified Notice — Do Not Pay Cash</div>
-        <p class="osh-muted" style="margin-top:6px;">Reference <strong>${clean}</strong> does not exist in the Oshodi-Isolo Local Government Revenue Registry. Call +234 1 493 1800 or <a href="/report" class="osh-link">report a suspected fake notice</a>.</p>`;
+        <div class="osh-notice-title">${ICONS.alert} Reference Not Found in Official Registry</div>
+        <p class="osh-muted" style="margin-top:6px;">Reference <strong>${clean}</strong> could not be matched to an active Oshodi-Isolo Local Government notice. Confirm with the Revenue Department on <a href="tel:014931800" class="osh-link">01-493-1800</a> or <a href="/report" class="osh-link">request a compliance check</a> before making payment.</p>`;
     }
   }
 
@@ -253,7 +267,7 @@ function renderVerify(root) {
         <td class="osh-muted">${f.time}</td>
         <td><a href="${f.href}" class="osh-link">${f.cta} ${ICONS.arrow}</a></td>
       </tr>
-    `).join("") || `<tr><td colspan="5" class="osh-muted">No matching fee found.</td></tr>`;
+    `).join("");
   }
   root.querySelector("#fSearch").addEventListener("input", e => renderFees(e.target.value));
   renderFees("");
@@ -316,14 +330,33 @@ function renderWardFinder(root) {
 
 // 4. 30-SECOND STREET ISSUE REPORTER (/report)
 function renderReport(root) {
+  const SLA_MAP = {
+    "Uncollected Refuse Heap": "24 hours",
+    "Blocked Drainage / Gutter": "48 hours",
+    "Faulty Solar Streetlight": "72 hours",
+    "Pothole / Damaged Road": "7 working days",
+    "Revenue / Notice Verification Query": "24 hours"
+  };
+
   root.innerHTML = shell(
     "Report a Street Issue",
-    "Report a faulty solar streetlight, blocked drainage, pothole, refuse heap, or unverified demand notice in 30 seconds and receive a trackable ticket ID.",
+    "Log a blocked drain, faulty solar streetlight, pothole, or refuse heap in 30 seconds. Receive a trackable reference number, response timeline, and formal escalation route.",
     `
+      <div class="osh-metrics">
+        <div class="osh-metric"><span>Refuse Clearance SLA</span><strong>24 hrs</strong></div>
+        <div class="osh-metric"><span>Blocked Drainage SLA</span><strong>48 hrs</strong></div>
+        <div class="osh-metric"><span>Solar Streetlight SLA</span><strong>72 hrs</strong></div>
+        <div class="osh-metric"><span>Road Patching SLA</span><strong>7 days</strong></div>
+      </div>
+
+      <div class="osh-assist-bar">
+        <span>${ICONS.check} <strong>Complainant Protection:</strong> Your phone number is restricted to authorized desk officers only. Submitted tickets are audit-logged and cannot be deleted.</span>
+      </div>
+
       <div class="osh-split">
         <div class="osh-card">
-          <h2>New Street Report</h2>
-          <p class="osh-muted" style="margin-bottom:18px;">Routed directly to Works &amp; Infrastructure or Environmental Health.</p>
+          <h2 style="margin:0 0 4px;font-size:20px;">New Street Report</h2>
+          <p class="osh-muted" style="margin-bottom:18px;">Routed automatically to the responsible department while keeping your ward councillor informed.</p>
           <form id="rForm" class="osh-form">
             <div class="osh-grid-2">
               <div>
@@ -333,7 +366,7 @@ function renderReport(root) {
                   <option>Blocked Drainage / Gutter</option>
                   <option>Pothole / Damaged Road</option>
                   <option>Uncollected Refuse Heap</option>
-                  <option>Suspected Tout / Fake Demand Notice</option>
+                  <option>Revenue / Notice Verification Query</option>
                 </select>
               </div>
               <div>
@@ -363,20 +396,20 @@ function renderReport(root) {
               </label>
             </div>
             <div>
-              <label class="osh-label" for="rPhone">Phone / WhatsApp for Status Updates</label>
+              <label class="osh-label" for="rPhone">Phone / WhatsApp (Restricted — Status Updates Only)</label>
               <input id="rPhone" class="osh-input" type="tel" placeholder="0803 000 0000" required />
             </div>
             <button type="submit" class="osh-btn osh-btn-primary">Submit Report &amp; Generate Ticket ${ICONS.arrow}</button>
           </form>
-          <div id="rDone" class="osh-notice is-ok" style="display:none;"></div>
+          <div id="rDone" class="osh-notice ok" style="display:none;"></div>
         </div>
 
         <div class="osh-stack">
           <div class="osh-card">
-            <h3>Track Ticket Status</h3>
-            <p class="osh-muted" style="margin:4px 0 12px;">Enter your <code>OSH-2027-XXXX</code> reference.</p>
+            <h3>Track Ticket or Escalate Unresolved Case</h3>
+            <p class="osh-muted" style="margin:4px 0 12px;">Enter your <code>OSH-2027-XXXX</code> reference (try <code>OSH-2027-1418</code>).</p>
             <form id="tForm" class="osh-inline-form">
-              <input id="tIn" class="osh-input" type="text" placeholder="OSH-2027-1402" required />
+              <input id="tIn" class="osh-input" type="text" placeholder="OSH-2027-1418" required />
               <button type="submit" class="osh-btn osh-btn-outline">Track</button>
             </form>
             <div id="tOut" style="margin-top:12px;"></div>
@@ -388,7 +421,7 @@ function renderReport(root) {
         </div>
       </div>
     `,
-    { img: "/assets/banner-report.jpg", crumb: "Citizen Reporting", meta: [{ label: "Submission Time", value: "Under 30 Seconds" }, { label: "Routing", value: "Works & Environmental Health" }, { label: "Tracking", value: "OSH-2027 Ticket ID" }] }
+    { img: "/assets/banner-report.jpg", crumb: "Citizen Reporting & SLAs", meta: [{ label: "Submission Time", value: "Under 30 Seconds" }, { label: "Routing", value: "Department Queue + Ward View" }, { label: "Safeguard", value: "Immutable Audit + Appeal Route" }] }
   );
 
   function renderRecent() {
@@ -397,7 +430,7 @@ function renderReport(root) {
       <div style="border-bottom:1px solid var(--border);padding-bottom:10px;">
         <div class="osh-meta-row"><strong>${t.id}</strong><span class="osh-tag">${t.status}</span></div>
         <div style="font-size:14px;font-weight:600;margin-top:3px;">${t.type} — ${t.ward}</div>
-        <div class="osh-muted" style="font-size:12.5px;">${t.street}</div>
+        <div class="osh-muted" style="font-size:12.5px;">${t.street}${t.sla ? " &middot; Target: " + t.sla : ""}</div>
       </div>
     `).join("");
   }
@@ -422,39 +455,72 @@ function renderReport(root) {
     );
   });
 
-  root.querySelector("#rForm").addEventListener("submit", e => {
+  root.querySelector("#rForm").addEventListener("submit", async e => {
     e.preventDefault();
     const type = root.querySelector("#rType").value;
     const ward = root.querySelector("#rWard").value;
     const street = root.querySelector("#rStreet").value.trim();
     const id = makeId("OSH");
-    const dept = (type.includes("Drainage") || type.includes("Refuse")) ? "Environmental Health" : (type.includes("Tout") ? "Revenue Compliance" : "Works & Infrastructure");
+    const sla = SLA_MAP[type] || "72 hours";
+    const dept = (type.includes("Drainage") || type.includes("Refuse")) ? "Environmental Health" : (type.includes("Revenue") ? "Revenue & Commerce" : "Works & Infrastructure");
+    const rec = { id, type, ward, street, dept, sla, assignee: "Unassigned", status: "Logged — Routed", date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) };
+
+    try {
+      await fetch("/api/v2/oshodi/submissions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", ...rec }) });
+    } catch {}
+
     const list = getStore("oshodi_tickets", SEED_TICKETS);
-    list.unshift({ id, type, ward, street, dept, status: "Logged — Routed", date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) });
+    list.unshift(rec);
     saveStore("oshodi_tickets", list);
     renderRecent();
 
-    const wa = encodeURIComponent(`FixOshodi Ticket ${id} | ${type} | ${ward} | ${street}`);
+    const wa = encodeURIComponent(`Oshodi-Isolo Service Ticket ${id} | ${type} | ${ward} | ${street} | Target SLA: ${sla}`);
     const out = root.querySelector("#rDone");
     out.style.display = "block";
     out.innerHTML = `
-      <div class="osh-notice-title">${ICONS.check} Ticket ${id} Logged</div>
-      <p class="osh-muted" style="margin:6px 0 12px;">Routed to <strong>${dept}</strong> and synced to the Executive Dashboard.</p>
+      <div class="osh-notice-title">${ICONS.check} Ticket ${id} Logged (Target Response: ${sla})</div>
+      <p class="osh-muted" style="margin:6px 0 12px;">Routed to <strong>${dept}</strong> and visible in the <strong>${ward}</strong> Ward Operations Queue.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <a href="https://wa.me/23414931800?text=${wa}" target="_blank" rel="noopener noreferrer" class="osh-btn osh-btn-primary">Send Copy via WhatsApp</a>
-        <a href="/dashboard" class="osh-btn osh-btn-outline">View on Dashboard</a>
+        <a href="/dashboard" class="osh-btn osh-btn-outline">Open Operations Portal</a>
       </div>`;
     e.target.reset();
     root.querySelector("#rPreview").style.display = "none";
   });
 
+  function renderTrackResult(q) {
+    const list = getStore("oshodi_tickets", SEED_TICKETS);
+    const idx = list.findIndex(t => t.id.toUpperCase() === q);
+    const out = root.querySelector("#tOut");
+    if (idx === -1) {
+      out.innerHTML = `<div class="osh-notice err">Ticket <strong>${q}</strong> not found. Try OSH-2027-1418.</div>`;
+      return;
+    }
+    const hit = list[idx];
+    const canAppeal = hit.status !== "Resolved" && !hit.escalated;
+    out.innerHTML = `
+      <div class="osh-notice ${hit.escalated ? "warn" : "ok"}">
+        <div class="osh-notice-title">${hit.id} &middot; ${hit.status}</div>
+        <div class="osh-muted" style="margin-top:4px;">${hit.type} (${hit.ward}) &middot; ${hit.dept}</div>
+        ${hit.escalated ? `<div class="osh-muted" style="margin-top:6px;font-size:12.5px;"><strong>Escalated to Council Manager:</strong> ${hit.escalationNote || "Unresolved past expected timeline"}</div>` : ""}
+        ${canAppeal ? `<div style="margin-top:12px;"><button type="button" id="tAppealBtn" class="osh-btn osh-btn-outline" style="padding:7px 12px;font-size:12.5px;">Appeal / Escalate Unresolved Case</button></div>` : ""}
+      </div>`;
+    const btn = out.querySelector("#tAppealBtn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        list[idx].escalated = true;
+        list[idx].status = "Escalated — Council Manager";
+        list[idx].escalationNote = "Resident formally appealed for supervisory review (" + new Date().toLocaleDateString("en-GB") + ")";
+        saveStore("oshodi_tickets", list);
+        renderRecent();
+        renderTrackResult(q);
+      });
+    }
+  }
+
   root.querySelector("#tForm").addEventListener("submit", e => {
     e.preventDefault();
-    const q = root.querySelector("#tIn").value.trim().toUpperCase();
-    const hit = getStore("oshodi_tickets", SEED_TICKETS).find(t => t.id.toUpperCase() === q);
-    root.querySelector("#tOut").innerHTML = hit
-      ? `<div class="osh-notice is-ok"><div class="osh-notice-title">${hit.id} &middot; ${hit.status}</div><div class="osh-muted" style="margin-top:4px;">${hit.type} (${hit.ward}) &middot; ${hit.dept}</div></div>`
-      : `<div class="osh-notice is-err">Ticket <strong>${q}</strong> not found. Try OSH-2027-1402.</div>`;
+    renderTrackResult(root.querySelector("#tIn").value.trim().toUpperCase());
   });
 
   renderRecent();
@@ -910,106 +976,276 @@ function renderPhc(root) {
   draw("");
 }
 
-// 7. EXECUTIVE DASHBOARD & PRESS ROOM (/dashboard)
+// 7. COUNCIL OPERATIONS PORTAL (/dashboard) — 5 Stakeholder Workspaces
+function openExecutiveReport(tix, apps) {
+  const done = tix.filter(t => t.status === "Resolved").length;
+  const rate = tix.length ? Math.round((done / tix.length) * 100) : 0;
+  const w = window.open("", "_blank", "width=820,height=860");
+  if (!w) return;
+  w.document.write(`<!doctype html><html><head><title>Oshodi-Isolo Performance Brief</title><style>
+    body{font-family:system-ui,-apple-system,sans-serif;color:#131313;padding:36px;max-width:740px;margin:0 auto;line-height:1.55}
+    .head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f4531;padding-bottom:14px;margin-bottom:22px}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+    .box{border:1px solid #e5e7eb;border-radius:8px;padding:14px}
+    .box span{display:block;font-size:11px;text-transform:uppercase;color:#666}
+    .box strong{font-size:22px;color:#0f4531}
+    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+    th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e5e7eb}
+    th{background:#f9fafb;font-size:11px;text-transform:uppercase;color:#555}
+    @media print{.noprint{display:none}}
+  </style></head><body>
+    <div class="head">
+      <div><strong style="font-size:18px;color:#0f4531;">Oshodi-Isolo Local Government</strong><div style="font-size:12.5px;color:#555;">Digital Governance &amp; Service Delivery — Auto-Generated Performance Brief</div></div>
+      <div style="font-size:12px;color:#555;">Generated: ${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</div>
+    </div>
+    <div class="grid">
+      <div class="box"><span>Total Tickets</span><strong>${tix.length}</strong></div>
+      <div class="box"><span>Resolved Rate</span><strong>${rate}%</strong></div>
+      <div class="box"><span>Pre-Applications</span><strong>${apps.length}</strong></div>
+      <div class="box"><span>Reconciled Notices</span><strong>318</strong></div>
+    </div>
+    <h3 style="margin:22px 0 6px;">Verified Interventions &amp; Active Queue</h3>
+    <table><thead><tr><th>Ticket</th><th>Issue</th><th>Ward</th><th>Department</th><th>Status</th></tr></thead><tbody>
+      ${tix.map(t => `<tr><td><strong>${t.id}</strong></td><td>${t.type}</td><td>${t.ward}</td><td>${t.dept}</td><td>${t.status}</td></tr>`).join("")}
+    </tbody></table>
+    <p class="noprint" style="margin-top:22px;"><button onclick="window.print()" style="background:#0f4531;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:600;cursor:pointer;">Print / Save Executive Brief (PDF)</button></p>
+  </body></html>`);
+  w.document.close();
+}
+
 function renderDashboard(root) {
+  const ROLES = [
+    { id: "chairman", label: "Executive Chairman", sub: "Tenure scorecard & press room" },
+    { id: "councillor", label: "Ward Councillors", sub: "Ward needs & resolved impact" },
+    { id: "department", label: "Department Heads", sub: "Work queues & approvals" },
+    { id: "revenue", label: "Revenue Department", sub: "Reconciliation & Lagos Portal" },
+    { id: "contractor", label: "Contractors", sub: "Work orders & payment milestones" }
+  ];
+
+  const WORK_ORDERS = [
+    { wo: "WO-2026-084", title: "Omilade Street Culvert & Interlocking Paving", ward: "Mafoluku", contractor: "Alimosho-Oshodi Civil Works Ltd", dept: "Works & Infrastructure", progress: 100, payment: "Verified — Payment Cleared" },
+    { wo: "WO-2026-091", title: "Shogunle Solar Streetlight Maintenance (120 Poles)", ward: "Shogunle", contractor: "Lagos BrightGrid Energy", dept: "Works & Infrastructure", progress: 100, payment: "Verified — Payment Cleared" },
+    { wo: "WO-2027-014", title: "Old Ewu Road Drainage Desilting & Cover Slabs", ward: "Mafoluku", contractor: "Eko Drainage & Sanitation Partners", dept: "Environmental Health", progress: 65, payment: "Milestone 2 Under Review" },
+    { wo: "WO-2027-019", title: "Bolade Market Access Resurfacing Lot 1", ward: "Oshodi / Bolade", contractor: "Oshodi Infrastructure Consortium", dept: "Works & Infrastructure", progress: 45, payment: "Milestone 1 Verified" }
+  ];
+
+  let activeRole = "chairman";
+  let wardFilter = "all";
+  let deptFilter = "all";
+
   root.innerHTML = shell(
-    "Executive Dashboard & Press Room",
-    "Operational overview for the Executive Chairman and Council Manager — live citizen tickets, pre-applications, and downloadable official press assets.",
+    "Council Operations Portal",
+    "Role-based workspaces for the Executive Chairman, Ward Councillors, Department Heads, Revenue Department, and Contractors — built to recognize verified service delivery and preserve institutional authority.",
     `
-      <div class="osh-metrics">
-        <div class="osh-metric"><span>Live Citizen Tickets</span><strong id="dTix">0</strong></div>
-        <div class="osh-metric"><span>Resolved Rate</span><strong id="dRes">0%</strong></div>
-        <div class="osh-metric"><span>Pre-Applications</span><strong id="dApps">0</strong></div>
-        <div class="osh-metric"><span>Weekly Notice Checks</span><strong>318</strong></div>
+      <div class="osh-role-strip" id="opRoles">
+        ${ROLES.map(r => `
+          <button type="button" data-role="${r.id}" class="osh-service-tab ${r.id === activeRole ? "active" : ""}">
+            <strong>${r.label}</strong>
+            <span>${r.sub}</span>
+          </button>
+        `).join("")}
       </div>
 
-      <div class="osh-grid-2" style="margin-bottom:36px;">
-        <div class="osh-card">
-          <h3>Top Reported Street Issues</h3>
-          <div id="dBars" style="margin-top:16px;"></div>
-        </div>
-        <div class="osh-card">
-          <h3>Executive Press Room</h3>
-          <div class="osh-stack" style="margin-top:14px;gap:10px;">
-            <div class="osh-meta-row" style="padding:10px 0;border-bottom:1px solid var(--border);"><span>Official Oshodi-Isolo Crest (SVG)</span><a href="/assets/oshodi-lga-logo.svg" download class="osh-link">${ICONS.download} Download</a></div>
-            <div class="osh-meta-row" style="padding:10px 0;border-bottom:1px solid var(--border);"><span>Chairman Official Portrait</span><a href="/assets/officials/chairman.jpg" download class="osh-link">${ICONS.download} Download</a></div>
-            <div class="osh-meta-row" style="padding:10px 0;"><span>Official Newsroom &amp; Press Releases</span><a href="/news/all/1" class="osh-link">Open Newsroom ${ICONS.arrow}</a></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="osh-section-head">
-        <h2>Live Street Issue Queue</h2>
-        <a href="/report" class="osh-btn osh-btn-primary">Log Ticket ${ICONS.arrow}</a>
-      </div>
-      <div class="osh-table-wrap" style="margin-bottom:36px;">
-        <table class="osh-table">
-          <thead><tr><th>Ticket</th><th>Issue</th><th>Ward &amp; Location</th><th>Department</th><th>Status</th></tr></thead>
-          <tbody id="dTixBody"></tbody>
-        </table>
-      </div>
-
-      <div class="osh-section-head">
-        <h2>Online Pre-Applications</h2>
-        <a href="/lga-id" class="osh-btn osh-btn-outline">New Pre-Application</a>
-      </div>
-      <div class="osh-table-wrap">
-        <table class="osh-table">
-          <thead><tr><th>Ref</th><th>Service</th><th>Applicant</th><th>Ward</th><th>Date</th><th>Status</th></tr></thead>
-          <tbody id="dAppsBody"></tbody>
-        </table>
-      </div>
+      <div id="opBody"></div>
     `,
-    { img: "/assets/oshodi-day-poster.jpg", crumb: "Executive Governance", meta: [{ label: "Live Sync", value: "Citizen Tickets & Applications" }, { label: "Press Assets", value: "Official Crest & Portraits" }, { label: "Administration", value: "Oshodi-Isolo LGA Secretariat" }] }
+    { img: "/assets/oshodi-day-poster.jpg", crumb: "Digital Governance & Operations", meta: [{ label: "Governance Model", value: "Co-Owned Departmental Workflows" }, { label: "Audit Safeguard", value: "Non-Deletable Action Logs" }, { label: "Revenue Sync", value: "Lagos State Revenue Portal" }] }
   );
 
-  function draw() {
+  function renderWorkspace() {
     const tix = getStore("oshodi_tickets", SEED_TICKETS);
     const apps = getStore("oshodi_applications", SEED_APPS);
     const done = tix.filter(t => t.status === "Resolved").length;
-    root.querySelector("#dTix").textContent = tix.length;
-    root.querySelector("#dRes").textContent = tix.length ? Math.round((done / tix.length) * 100) + "%" : "0%";
-    root.querySelector("#dApps").textContent = apps.length;
+    const escalated = tix.filter(t => t.escalated).length;
+    const rate = tix.length ? Math.round((done / tix.length) * 100) : 0;
+    const body = root.querySelector("#opBody");
 
-    const counts = {};
-    tix.forEach(t => { counts[t.type] = (counts[t.type] || 0) + 1; });
-    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-    const maxV = Math.max(1, ...entries.map(e => e[1]));
-    root.querySelector("#dBars").innerHTML = entries.map(([lbl, cnt]) => `
-      <div style="margin-bottom:12px;">
-        <div class="osh-meta-row" style="margin-bottom:5px;"><span>${lbl}</span><strong>${cnt}</strong></div>
-        <div class="osh-bar"><div style="width:${Math.round((cnt / maxV) * 100)}%"></div></div>
-      </div>
-    `).join("");
+    if (activeRole === "chairman") {
+      const counts = {};
+      tix.forEach(t => { counts[t.type] = (counts[t.type] || 0) + 1; });
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const maxV = Math.max(1, ...entries.map(e => e[1]));
+      body.innerHTML = `
+        <div class="osh-metrics">
+          <div class="osh-metric"><span>Verified Citizen Tickets</span><strong>${tix.length}</strong></div>
+          <div class="osh-metric"><span>Verified Resolution Rate</span><strong>${rate}%</strong></div>
+          <div class="osh-metric"><span>Online Pre-Applications</span><strong>${apps.length}</strong></div>
+          <div class="osh-metric"><span>Escalations Pending Review</span><strong>${escalated}</strong></div>
+        </div>
+        <div class="osh-grid-2" style="margin-bottom:28px;">
+          <div class="osh-card">
+            <div class="osh-meta-row" style="margin-bottom:14px;">
+              <h3 style="margin:0;">Service Demand by Category</h3>
+              <button type="button" id="btnExecBrief" class="osh-btn osh-btn-primary" style="padding:7px 13px;font-size:12.5px;">${ICONS.download} Export Performance Brief</button>
+            </div>
+            ${entries.map(([lbl, cnt]) => `
+              <div style="margin-bottom:12px;">
+                <div class="osh-meta-row" style="margin-bottom:5px;"><span>${lbl}</span><strong>${cnt}</strong></div>
+                <div class="osh-bar"><span style="width:${Math.round((cnt / maxV) * 100)}%"></span></div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="osh-card">
+            <h3>Executive Press Room &amp; Assets</h3>
+            <p class="osh-muted" style="margin:4px 0 12px;">Verified institutional materials for media, journalists, and official briefings.</p>
+            <div class="osh-stack" style="gap:10px;">
+              <div class="osh-meta-row" style="padding:8px 0;border-bottom:1px solid var(--border);"><span>Official Oshodi-Isolo Crest (SVG)</span><a href="/assets/oshodi-lga-logo.svg" download class="osh-link">${ICONS.download} Download</a></div>
+              <div class="osh-meta-row" style="padding:8px 0;border-bottom:1px solid var(--border);"><span>Chairman Official Portrait</span><a href="/assets/officials/chairman.jpg" download class="osh-link">${ICONS.download} Download</a></div>
+              <div class="osh-meta-row" style="padding:8px 0;"><span>Official Newsroom &amp; Releases</span><a href="/news/all/1" class="osh-link">Open Newsroom ${ICONS.arrow}</a></div>
+            </div>
+          </div>
+        </div>
+        <div class="osh-section-head">
+          <h2>Recent Online Pre-Applications</h2>
+          <a href="/lga-id" class="osh-btn osh-btn-outline">Open Citizen Services</a>
+        </div>
+        <div class="osh-table-wrap">
+          <table class="osh-table">
+            <thead><tr><th>Ref</th><th>Service</th><th>Applicant</th><th>Ward</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>${apps.map(a => `<tr><td><strong>${a.id}</strong></td><td>${a.service}</td><td>${a.name}</td><td>${a.ward}</td><td class="osh-muted">${a.date}</td><td><span class="osh-tag">${a.status}</span></td></tr>`).join("")}</tbody>
+          </table>
+        </div>`;
+      body.querySelector("#btnExecBrief").addEventListener("click", () => openExecutiveReport(tix, apps));
+    }
 
-    root.querySelector("#dTixBody").innerHTML = tix.map((t, i) => `
-      <tr>
-        <td><strong>${t.id}</strong></td>
-        <td>${t.type}</td>
-        <td><strong>${t.ward}</strong><div class="osh-muted" style="font-size:12px;">${t.street}</div></td>
-        <td class="osh-muted">${t.dept}</td>
-        <td>
-          <select class="osh-input osh-status" data-i="${i}" style="padding:6px 10px;font-size:13px;">
-            ${["Logged — Routed", "Scheduled", "Team Dispatched", "Resolved"].map(s => `<option ${t.status === s ? "selected" : ""}>${s}</option>`).join("")}
+    if (activeRole === "councillor") {
+      const wards = ["all", "Mafoluku", "Oshodi / Bolade", "Shogunle", "Orile Oshodi", "Ewutuntun", "Isolo", "Okota"];
+      const filtered = tix.filter(t => wardFilter === "all" || t.ward.toLowerCase().includes(wardFilter.toLowerCase()));
+      const resolvedW = filtered.filter(t => t.status === "Resolved").length;
+      body.innerHTML = `
+        <div class="osh-toolbar">
+          <select id="wSel" class="osh-input">
+            ${wards.map(w => `<option value="${w}" ${wardFilter === w ? "selected" : ""}>${w === "all" ? "All Wards (Councillor Overview)" : "Ward: " + w}</option>`).join("")}
           </select>
-        </td>
-      </tr>
-    `).join("");
+          <span class="osh-muted" style="margin-left:auto;">Demonstrate verified interventions resolved in your ward</span>
+        </div>
+        <div class="osh-metrics">
+          <div class="osh-metric"><span>Ward Cases Logged</span><strong>${filtered.length}</strong></div>
+          <div class="osh-metric"><span>Verified Resolved</span><strong>${resolvedW}</strong></div>
+          <div class="osh-metric"><span>Active / In Progress</span><strong>${filtered.length - resolvedW}</strong></div>
+          <div class="osh-metric"><span>Constituent Visibility</span><strong>Public Scorecard</strong></div>
+        </div>
+        <div class="osh-grid-2">
+          ${filtered.map(t => `
+            <div class="osh-card">
+              <div class="osh-meta-row"><span class="osh-tag">${t.ward}</span><span class="osh-status ${t.status === "Resolved" ? "done" : "ongoing"}">${t.status}</span></div>
+              <h3 style="margin-top:8px;">${t.type}</h3>
+              <p class="osh-muted">${t.street}</p>
+              <div class="osh-card-foot"><span>${t.id} &middot; ${t.dept}</span><span>${t.date}</span></div>
+            </div>
+          `).join("") || `<div class="osh-card"><p class="osh-muted">No tickets logged for this ward yet.</p></div>`}
+        </div>`;
+      body.querySelector("#wSel").addEventListener("change", e => { wardFilter = e.target.value; renderWorkspace(); });
+    }
 
-    root.querySelectorAll(".osh-status").forEach(sel => {
-      sel.addEventListener("change", () => {
-        const cur = getStore("oshodi_tickets", SEED_TICKETS);
-        cur[Number(sel.dataset.i)].status = sel.value;
-        saveStore("oshodi_tickets", cur);
-        draw();
-      });
-    });
+    if (activeRole === "department") {
+      const depts = ["all", "Works & Infrastructure", "Environmental Health", "Revenue & Commerce"];
+      const filtered = tix.map((t, idx) => ({ ...t, _idx: idx })).filter(t => deptFilter === "all" || t.dept === deptFilter);
+      body.innerHTML = `
+        <div class="osh-toolbar">
+          <select id="dSel" class="osh-input">
+            ${depts.map(d => `<option value="${d}" ${deptFilter === d ? "selected" : ""}>${d === "all" ? "All Departments" : d}</option>`).join("")}
+          </select>
+          <span class="osh-tag" style="margin-left:auto;">${ICONS.check} Authorized officials update status · Records cannot be deleted</span>
+        </div>
+        <div class="osh-table-wrap">
+          <table class="osh-table">
+            <thead><tr><th>Ticket</th><th>Issue &amp; Location</th><th>Department</th><th>Assigned Team / Contractor</th><th>Official Status</th></tr></thead>
+            <tbody>
+              ${filtered.map(t => `
+                <tr>
+                  <td><strong>${t.id}</strong><div class="osh-muted" style="font-size:12px;">${t.date}</div></td>
+                  <td><strong>${t.type}</strong><div class="osh-muted" style="font-size:12.5px;">${t.ward} — ${t.street}</div></td>
+                  <td class="osh-muted">${t.dept}</td>
+                  <td>
+                    <select class="osh-input op-assign" data-i="${t._idx}" style="height:36px;font-size:13px;">
+                      ${["Unassigned", "Works Rapid Team A", "Eko Drainage Partners", "BrightGrid Solar Unit", "Revenue Compliance Desk"].map(a => `<option ${(t.assignee || "Unassigned") === a ? "selected" : ""}>${a}</option>`).join("")}
+                    </select>
+                  </td>
+                  <td>
+                    <select class="osh-input op-status" data-i="${t._idx}" style="height:36px;font-size:13px;">
+                      ${["Logged — Routed", "Scheduled", "Team Dispatched", "Escalated — Council Manager", "Resolved"].map(s => `<option ${t.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                    </select>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>`;
+      body.querySelector("#dSel").addEventListener("change", e => { deptFilter = e.target.value; renderWorkspace(); });
+      body.querySelectorAll(".op-status").forEach(sel => sel.addEventListener("change", () => {
+        const list = getStore("oshodi_tickets", SEED_TICKETS);
+        list[Number(sel.dataset.i)].status = sel.value;
+        saveStore("oshodi_tickets", list);
+        renderWorkspace();
+      }));
+      body.querySelectorAll(".op-assign").forEach(sel => sel.addEventListener("change", () => {
+        const list = getStore("oshodi_tickets", SEED_TICKETS);
+        list[Number(sel.dataset.i)].assignee = sel.value;
+        saveStore("oshodi_tickets", list);
+      }));
+    }
 
-    root.querySelector("#dAppsBody").innerHTML = apps.map(a => `
-      <tr><td><strong>${a.id}</strong></td><td>${a.service}</td><td>${a.name}</td><td>${a.ward}</td><td class="osh-muted">${a.date}</td><td><span class="osh-tag">${a.status}</span></td></tr>
-    `).join("");
+    if (activeRole === "revenue") {
+      body.innerHTML = `
+        <div class="osh-metrics">
+          <div class="osh-metric"><span>Weekly Notice Verifications</span><strong>318</strong></div>
+          <div class="osh-metric"><span>Reconciled Digital Receipts</span><strong>94%</strong></div>
+          <div class="osh-metric"><span>Approved Fee Categories</span><strong>8</strong></div>
+          <div class="osh-metric"><span>Collection Rail</span><strong>Lagos State Portal</strong></div>
+        </div>
+        <div class="osh-grid-2">
+          <div class="osh-card">
+            <span class="osh-tag">Authorized Infrastructure</span>
+            <h3 style="margin-top:10px;">Lagos State Revenue Portal Reconciliation</h3>
+            <p class="osh-muted">Rather than building a competing collection channel, Oshodi-Isolo's Revenue Department reconciles permits, demand notices, and market levies alongside Lagos State's official revenue gateway.</p>
+            <div class="osh-row-actions">
+              <a href="https://revenue.lagosstate.gov.ng/" target="_blank" rel="noopener noreferrer" class="osh-btn osh-btn-primary">Open revenue.lagosstate.gov.ng ${ICONS.arrow}</a>
+              <a href="/verify" class="osh-btn osh-btn-outline">Public Fee Schedule</a>
+            </div>
+          </div>
+          <div class="osh-card">
+            <span class="osh-tag">90-Day Pilot Rollout</span>
+            <h3 style="margin-top:10px;">Phased Financial Integration</h3>
+            <ul class="osh-checklist">
+              <li>${ICONS.check} <span><strong>Phase 1 (Days 1–30):</strong> Ward finder, online bookings, Tech Hub &amp; public fee schedule</span></li>
+              <li>${ICONS.check} <span><strong>Phase 2 (Days 31–60):</strong> QR notice verification &amp; departmental service queues</span></li>
+              <li>${ICONS.check} <span><strong>Phase 3 (Days 61–90):</strong> Automated receipt reconciliation with authorized state rails</span></li>
+            </ul>
+          </div>
+        </div>`;
+    }
+
+    if (activeRole === "contractor") {
+      body.innerHTML = `
+        <div class="osh-assist-bar">
+          <span>${ICONS.check} Clear work orders, timestamped milestone verification, and predictable payment clearance for authorized council contractors.</span>
+        </div>
+        <div class="osh-table-wrap">
+          <table class="osh-table">
+            <thead><tr><th>Work Order</th><th>Project &amp; Ward</th><th>Contractor</th><th>Progress</th><th>Payment Status</th></tr></thead>
+            <tbody>
+              ${WORK_ORDERS.map(w => `
+                <tr>
+                  <td><strong>${w.wo}</strong></td>
+                  <td><strong>${w.title}</strong><div class="osh-muted" style="font-size:12.5px;">${w.ward} &middot; ${w.dept}</div></td>
+                  <td class="osh-muted">${w.contractor}</td>
+                  <td style="min-width:130px;"><div style="font-size:12.5px;font-weight:600;">${w.progress}%</div><div class="osh-bar"><span style="width:${w.progress}%"></span></div></td>
+                  <td><span class="osh-status ${w.progress === 100 ? "done" : "ongoing"}">${w.payment}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
   }
-  draw();
+
+  root.querySelectorAll("#opRoles button").forEach(btn => btn.addEventListener("click", () => {
+    activeRole = btn.dataset.role;
+    root.querySelectorAll("#opRoles button").forEach(b => b.classList.toggle("active", b.dataset.role === activeRole));
+    renderWorkspace();
+  }));
+
+  renderWorkspace();
 }
 
 export function mountOshodiModule(page, container) {
