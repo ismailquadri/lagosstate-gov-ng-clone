@@ -79,3 +79,73 @@
 [data-theme="dark"] .getStarted .grid > div a:hover{background:#1b9669 !important}
 
 .newQuick .quickId img,.newQuick .mobile img{border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.14);display:block}
+
+
+/* OSHODI BRAND LABEL & WHATSAPP CITIZEN DESK */
+.appHeader .navigation .siteBranding .oshodi-brand-link{
+  display:flex !important;
+  align-items:center;
+  gap:11px;
+  width:auto !important;
+  height:auto !important;
+  text-decoration:none;
+}
+.appHeader .navigation .siteBranding .oshodi-brand-link img{
+  width:46px !important;
+  height:46px !important;
+  flex-shrink:0;
+}
+.oshodi-brand-text{
+  display:flex;
+  flex-direction:column;
+  line-height:1.15;
+  white-space:nowrap;
+}
+.oshodi-brand-text strong{
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:-0.01em;
+  color:var(--text, #0b241c);
+}
+.oshodi-brand-text small{
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:#157a55;
+}
+[data-theme="dark"] .oshodi-brand-text strong{color:#f2faf7 !important}
+[data-theme="dark"] .oshodi-brand-text small{color:#5eead4 !important}
+@media (max-width: 768px){
+  .appHeader .navigation .siteBranding .oshodi-brand-link{position:static !important;transform:none !important}
+  .oshodi-brand-text strong{font-size:13.5px}
+  .oshodi-brand-text small{font-size:9.5px}
+}
+.oshodi-whatsapp-fab{
+  position:fixed;
+  left:22px;
+  bottom:22px;
+  z-index:9990;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  background:#16a34a;
+  color:#ffffff !important;
+  padding:11px 16px;
+  border-radius:999px;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+  box-shadow:0 8px 24px rgba(22,163,74,.34);
+  transition:transform .18s ease,background .18s ease;
+}
+.oshodi-whatsapp-fab:hover{
+  background:#15803d;
+  transform:translateY(-2px);
+}
+.oshodi-whatsapp-fab svg{width:20px;height:20px;fill:currentColor;flex-shrink:0}
+@media (max-width: 640px){
+  .oshodi-whatsapp-fab{padding:12px;left:16px;bottom:16px}
+  .oshodi-whatsapp-fab span{display:none}
+}
