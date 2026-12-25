@@ -40,14 +40,32 @@ function makeId(prefix) {
   return `${prefix}-2027-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
-function shell(title, subtitle, bodyHtml) {
+function shell(title, subtitle, bodyHtml, banner = null) {
+  const b = banner || {};
+  const metaHtml = (b.meta && b.meta.length)
+    ? `<div class="osh-banner-meta">${b.meta.map(m => `<div><span>${m.label}</span><strong>${m.value}</strong></div>`).join("")}</div>`
+    : "";
+  const headerHtml = b.img ? `
+    <section class="osh-banner" id="oshBanner" style="background-image:url('${b.img}')">
+      <div class="osh-banner-scrim">
+        <nav class="osh-crumb" aria-label="Breadcrumb">
+          <a href="/">Home</a><span>/</span><span>${b.crumb || "Citizen Services"}</span>
+        </nav>
+        <h1 id="oshBannerTitle">${title}</h1>
+        <p id="oshBannerSub">${subtitle}</p>
+        <div id="oshBannerMeta">${metaHtml}</div>
+      </div>
+    </section>
+  ` : `
+    <div class="osh-header">
+      <h1 class="pageTitle">${title}</h1>
+      <p class="pageTitleSubs">${subtitle}</p>
+    </div>
+  `;
   return `
     <div class="osh-page">
       <div class="osh-wrap">
-        <div class="osh-header">
-          <h1 class="pageTitle">${title}</h1>
-          <p class="pageTitleSubs">${subtitle}</p>
-        </div>
+        ${headerHtml}
         ${bodyHtml}
       </div>
     </div>
@@ -98,7 +116,8 @@ function renderProjects(root) {
       </div>
 
       <div class="osh-grid-3" id="pGrid"></div>
-    `
+    `,
+    { img: "/media/68c355546ec460d7.jpg", crumb: "Projects & Infrastructure", meta: [{ label: "Jurisdiction", value: "All 11 Wards" }, { label: "Budget Cycle", value: "2025 – 2027" }, { label: "Transparency", value: "Before & After Logs" }] }
   );
 
   function draw() {
@@ -193,7 +212,8 @@ function renderVerify(root) {
           <tbody id="fBody"></tbody>
         </table>
       </div>
-    `
+    `,
+    { img: "/assets/tax_payments_lagosstate-CwyIHQwI.jpg", crumb: "Revenue & Anti-Touting", meta: [{ label: "Verification", value: "Instant Reference Check" }, { label: "Payment Rule", value: "Official Council Accounts Only" }, { label: "Support Desk", value: "+234 1 493 1800" }] }
   );
 
   function verify(code) {
@@ -265,7 +285,8 @@ function renderWardFinder(root) {
         <input id="sQuery" class="osh-input" type="search" placeholder="e.g. Oyetayo Street, Mafoluku, Okota, Ajao Estate, Jakande..." />
       </div>
       <div id="sList" class="osh-stack"></div>
-    `
+    `,
+    { img: "/assets/housing%20lagos-CWE3GTjr.jpg", crumb: "Jurisdiction & Wards", meta: [{ label: "Councils Covered", value: "Oshodi-Isolo LGA, Isolo & Ejigbo LCDAs" }, { label: "Main Secretariat", value: "72 Oyetayo St, Bolade" }, { label: "Lookup Speed", value: "Instant Street Search" }] }
   );
 
   function draw(q) {
@@ -366,7 +387,8 @@ function renderReport(root) {
           </div>
         </div>
       </div>
-    `
+    `,
+    { img: "/assets/banner-report.jpg", crumb: "Citizen Reporting", meta: [{ label: "Submission Time", value: "Under 30 Seconds" }, { label: "Routing", value: "Works & Environmental Health" }, { label: "Tracking", value: "OSH-2027 Ticket ID" }] }
   );
 
   function renderRecent() {
@@ -441,43 +463,145 @@ function renderReport(root) {
 // 5. ONLINE PRE-APPLICATION HUB (/apply)
 function renderApply(root) {
   const TABS = {
-    lgid: { title: "Local Government Identification Certificate", sub: "For NYSC mobilization, university admissions, scholarships, and employment.", fee: "₦2,500", time: "Same-day collection at Room 12, 72 Oyetayo Street", docs: ["Valid NIN Slip or National ID", "2 recent passport photographs", "LASRRA Card or Utility Bill showing Oshodi-Isolo address", "CDA attestation or admission letter"] },
-    marriage: { title: "Statutory Marriage Registry Booking", sub: "Book a notice slot at Oshodi-Isolo Marriage Registry, Bolade Secretariat.", fee: "₦21,000", time: "21-day statutory notice period", docs: ["Birth Certificate or Sworn Age Declaration (both partners)", "2 passport photos each (white background)", "Valid Government ID (NIN / Passport / Driver's Licence)", "Two witnesses with valid ID on ceremony date"] },
-    shop: { title: "Shop, Kiosk & Signage Permit", sub: "Register or renew your shop permit directly with QR-verifiable council receipt.", fee: "₦10,000 – ₦25,000 / yr", time: "24–48 hours processing", docs: ["Shop or market stall address", "Business owner's NIN or valid ID", "Previous council receipt (if renewing)"] },
-    techhub: { title: "Oshodi Tech Hub (Cohort 1) & Student Bursaries", sub: "Free Software Dev, AI, Cybersecurity & UX cohorts plus WAEC/JAMB bursary support.", fee: "Free (Council Sponsored)", time: "Cohort onboarding at Bolade & Isolo Centres", docs: ["Oshodi-Isolo residency proof or School ID", "Age 16–35 for Tech Hub (or SS3/Undergraduate for bursaries)", "Active WhatsApp number for schedule updates"] }
+    lgid: {
+      short: "LGA ID Certificate",
+      title: "Local Government Identification Certificate",
+      sub: "Pre-apply online for NYSC mobilization, university admissions, scholarships, and employment verification.",
+      fee: "₦2,500",
+      time: "Same-day collection · Room 12",
+      location: "72 Oyetayo Street, Bolade",
+      img: "/assets/housing%20lagos-CWE3GTjr.jpg",
+      crumb: "LGA Identification",
+      dateLabel: "Preferred Collection Date",
+      extraHtml: `
+        <div>
+          <label class="osh-label" for="aExtra">Purpose of Certificate</label>
+          <select id="aExtra" class="osh-input">
+            <option>NYSC Mobilization</option>
+            <option>University / Polytechnic Admission</option>
+            <option>Employment / Bank KYC</option>
+            <option>Scholarship / Bursary Application</option>
+          </select>
+        </div>`,
+      docs: ["Valid NIN Slip or National ID Card", "2 recent passport photographs (white background)", "LASRRA Card or Utility Bill showing Oshodi-Isolo address", "CDA attestation letter or school admission letter"]
+    },
+    marriage: {
+      short: "Marriage Registry",
+      title: "Statutory Marriage Registry Booking",
+      sub: "Reserve your statutory marriage notice and ceremony slot at the Oshodi-Isolo Local Government Marriage Registry.",
+      fee: "₦21,000",
+      time: "21-day statutory notice period",
+      location: "Marriage Registry, Bolade Secretariat",
+      img: "/assets/banner-report.jpg",
+      crumb: "Marriage Registry",
+      dateLabel: "Preferred Notice / Registry Date",
+      extraHtml: `
+        <div class="osh-grid-2">
+          <div><label class="osh-label" for="aExtra">Partner's Full Name</label><input id="aExtra" class="osh-input" type="text" placeholder="e.g. Amina Yusuf" required /></div>
+          <div>
+            <label class="osh-label" for="aExtra2">Booking Type</label>
+            <select id="aExtra2" class="osh-input"><option>21-Day Statutory Notice</option><option>Special Marriage Licence</option></select>
+          </div>
+        </div>`,
+      docs: ["Birth Certificate or Sworn Age Declaration (both partners)", "2 passport photographs each (white background)", "Valid Government ID (NIN / International Passport / Driver's Licence)", "Two adult witnesses with valid ID on ceremony date"]
+    },
+    shop: {
+      short: "Shop & Kiosk Permit",
+      title: "Shop, Kiosk & Signage Permit",
+      sub: "Register or renew your business stall, lock-up shop, or signage permit directly with a QR-verifiable council receipt.",
+      fee: "₦10,000 – ₦25,000 / yr",
+      time: "24 – 48 hours processing",
+      location: "Revenue & Commerce Unit, Bolade",
+      img: "/assets/banner-sme.jpg",
+      crumb: "Business & SME Permits",
+      dateLabel: "Preferred Inspection / Verification Date",
+      extraHtml: `
+        <div class="osh-grid-2">
+          <div><label class="osh-label" for="aExtra">Business / Shop Name</label><input id="aExtra" class="osh-input" type="text" placeholder="e.g. Bolade Electronics & Co." required /></div>
+          <div>
+            <label class="osh-label" for="aExtra2">Market / Commercial Zone</label>
+            <select id="aExtra2" class="osh-input"><option>Oshodi Market</option><option>Arena Market / Bolade</option><option>Mafoluku / Shogunle</option><option>Isolo / Okota Corridor</option><option>Ajao Estate / Ilasamaja</option></select>
+          </div>
+        </div>`,
+      docs: ["Exact shop address or market stall number", "Business owner's NIN or valid government ID", "Previous council receipt (for renewals only)", "Zero cash to unauthorized touts — official account payment only"]
+    },
+    techhub: {
+      short: "Oshodi Tech Hub & Bursaries",
+      title: "Oshodi Tech Hub (Cohort 1) & Student Bursaries",
+      sub: "Apply for free council-sponsored training in Software Development, UX Design, Cybersecurity & AI Automation, or WAEC/JAMB bursary support.",
+      fee: "Free (Council Sponsored)",
+      time: "Rolling Cohort Onboarding",
+      location: "Bolade Tech Hub & Isolo Civic Centre",
+      img: "/assets/banner-techhub.jpg",
+      crumb: "Youth Tech Hub & Education",
+      dateLabel: "Preferred Onboarding / Screening Date",
+      extraHtml: `
+        <div class="osh-grid-2">
+          <div>
+            <label class="osh-label" for="aExtra">Program / Learning Track</label>
+            <select id="aExtra" class="osh-input">
+              <option>Software Development (Web & Mobile)</option>
+              <option>UX / Product Design</option>
+              <option>Cybersecurity & Cloud Foundations</option>
+              <option>AI Automation & Data Analytics</option>
+              <option>WAEC / JAMB & Undergraduate Bursary</option>
+            </select>
+          </div>
+          <div>
+            <label class="osh-label" for="aExtra2">Preferred Centre</label>
+            <select id="aExtra2" class="osh-input"><option>Bolade Tech Hub (72 Oyetayo St)</option><option>Isolo Civic Centre</option></select>
+          </div>
+        </div>`,
+      docs: ["Oshodi-Isolo residency proof (Utility Bill, LASRRA, or CDA letter)", "Valid School ID or NIN (Ages 16–35 for Tech Hub; SS3/Undergrad for Bursaries)", "Active WhatsApp number for cohort & screening notifications", "No fees required — 100% sponsored by Oshodi-Isolo Local Government"]
+    }
   };
 
   let cur = new URLSearchParams(window.location.search).get("tab") || "lgid";
   if (!TABS[cur]) cur = "lgid";
+  const init = TABS[cur];
 
   root.innerHTML = shell(
-    "Online Pre-Application & Booking",
-    "Pre-apply online, review required documents, and book a fast-track slot at 72 Oyetayo Street, Bolade Secretariat.",
+    init.title,
+    init.sub,
     `
-      <div class="osh-tabs" id="aTabs">
-        <button type="button" data-tab="lgid">LGA ID Certificate</button>
-        <button type="button" data-tab="marriage">Marriage Registry</button>
-        <button type="button" data-tab="shop">Shop &amp; Kiosk Permit</button>
-        <button type="button" data-tab="techhub">Oshodi Tech Hub &amp; Bursaries</button>
+      <div class="osh-service-strip" id="aTabs">
+        ${Object.entries(TABS).map(([k, v]) => `
+          <button type="button" data-tab="${k}" class="osh-service-tab ${k === cur ? "active" : ""}">
+            <strong>${v.short}</strong>
+            <span>${v.fee}</span>
+          </button>
+        `).join("")}
       </div>
+
+      <div class="osh-steps">
+        <div class="osh-step"><span>01</span><div><strong>Pre-Apply Online</strong><p>Submit your details and choose a convenient date in under 2 minutes.</p></div></div>
+        <div class="osh-step"><span>02</span><div><strong>Get Your Reference Code</strong><p>Receive an instant <code>APP-2027-XXXX</code> booking confirmation.</p></div></div>
+        <div class="osh-step"><span>03</span><div><strong>Fast-Track Verification</strong><p>Present your documents at 72 Oyetayo Street with zero queue delays.</p></div></div>
+      </div>
+
       <div class="osh-split">
         <div class="osh-card">
-          <h2 id="aTitle"></h2>
-          <p id="aSub" class="osh-muted" style="margin-bottom:18px;"></p>
+          <div class="osh-meta-row" style="margin-bottom:6px;">
+            <span class="osh-tag" id="aFeeTag">Official Fee: ${init.fee}</span>
+            <span class="osh-muted" id="aTimeTag" style="font-size:12.5px;">${init.time}</span>
+          </div>
+          <h2 id="aTitle" style="margin:6px 0 4px;font-size:21px;font-weight:700;">${init.title}</h2>
+          <p id="aSub" class="osh-muted" style="margin-bottom:22px;">${init.sub}</p>
           <form id="aForm" class="osh-form">
             <div><label class="osh-label" for="aName">Full Name (as on NIN / ID)</label><input id="aName" class="osh-input" type="text" required placeholder="e.g. Ibrahim Adeyemi" /></div>
             <div class="osh-grid-2">
-              <div><label class="osh-label" for="aPhone">Phone / WhatsApp</label><input id="aPhone" class="osh-input" type="tel" required placeholder="0803 000 0000" /></div>
+              <div><label class="osh-label" for="aPhone">Phone / WhatsApp Number</label><input id="aPhone" class="osh-input" type="tel" required placeholder="0803 000 0000" /></div>
               <div>
-                <label class="osh-label" for="aWard">Ward</label>
+                <label class="osh-label" for="aWard">Ward / Neighbourhood</label>
                 <select id="aWard" class="osh-input">
                   <option>Oshodi / Bolade</option><option>Orile Oshodi</option><option>Mafoluku</option>
-                  <option>Shogunle</option><option>Ewutuntun</option><option>Isolo</option><option>Ajao Estate</option><option>Okota</option>
+                  <option>Shogunle</option><option>Ewutuntun</option><option>Isolo</option><option>Ajao Estate</option><option>Okota</option><option>Ilasamaja</option>
                 </select>
               </div>
             </div>
+            <div id="aExtraSlot"></div>
             <div class="osh-grid-2">
-              <div><label class="osh-label" for="aDate">Preferred Secretariat Date</label><input id="aDate" class="osh-input" type="date" required /></div>
+              <div><label class="osh-label" for="aDate" id="aDateLabel">${init.dateLabel}</label><input id="aDate" class="osh-input" type="date" required /></div>
               <div>
                 <label class="osh-label" for="aSlot">Time Slot</label>
                 <select id="aSlot" class="osh-input"><option>09:00 AM – 10:30 AM</option><option>11:00 AM – 01:00 PM</option><option>02:00 PM – 03:30 PM</option></select>
@@ -489,11 +613,42 @@ function renderApply(root) {
             </label>
             <button type="submit" class="osh-btn osh-btn-primary">Submit Pre-Application ${ICONS.arrow}</button>
           </form>
-          <div id="aDone" class="osh-notice is-ok" style="display:none;"></div>
+          <div id="aDone" class="osh-notice ok" style="display:none;"></div>
         </div>
-        <div class="osh-card" id="aChecklist"></div>
+
+        <div class="osh-stack">
+          <div class="osh-card" id="aChecklist"></div>
+
+          <div class="osh-card">
+            <h3>Track Existing Application</h3>
+            <p class="osh-muted" style="margin:4px 0 12px;">Enter your <code>APP-2027-XXXX</code> reference code.</p>
+            <form id="aTrackForm" class="osh-inline-form">
+              <input id="aTrackIn" class="osh-input" type="text" placeholder="APP-2027-3019" required />
+              <button type="submit" class="osh-btn osh-btn-outline">Check</button>
+            </form>
+            <div id="aTrackOut" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="osh-card">
+            <h3>Secretariat Desk &amp; Help</h3>
+            <p class="osh-muted" style="margin:4px 0 12px;">72 Oyetayo Street, Bolade, Oshodi · Mon – Fri, 8:00 AM – 4:00 PM.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="https://wa.me/23414931800?text=Hello%20Oshodi-Isolo%20Citizen%20Desk" target="_blank" rel="noopener noreferrer" class="osh-btn osh-btn-outline">WhatsApp Citizen Desk ${ICONS.arrow}</a>
+              <a href="/verify" class="osh-link" style="align-self:center;">Official Fee Schedule ${ICONS.arrow}</a>
+            </div>
+          </div>
+        </div>
       </div>
-    `
+    `,
+    {
+      img: init.img,
+      crumb: init.crumb,
+      meta: [
+        { label: "Official Fee", value: init.fee },
+        { label: "Turnaround", value: init.time },
+        { label: "Location", value: init.location }
+      ]
+    }
   );
 
   const defDate = new Date(Date.now() + 2 * 86400000).toISOString().split("T")[0];
@@ -503,18 +658,37 @@ function renderApply(root) {
     cur = t;
     const cfg = TABS[t];
     root.querySelectorAll("#aTabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+    const banner = root.querySelector("#oshBanner");
+    if (banner) {
+      banner.style.backgroundImage = `url('${cfg.img}')`;
+      root.querySelector("#oshBannerTitle").textContent = cfg.title;
+      root.querySelector("#oshBannerSub").textContent = cfg.sub;
+      root.querySelector("#oshBannerMeta").innerHTML = `<div class="osh-banner-meta">
+        <div><span>Official Fee</span><strong>${cfg.fee}</strong></div>
+        <div><span>Turnaround</span><strong>${cfg.time}</strong></div>
+        <div><span>Location</span><strong>${cfg.location}</strong></div>
+      </div>`;
+    }
+    root.querySelector("#aFeeTag").textContent = `Official Fee: ${cfg.fee}`;
+    root.querySelector("#aTimeTag").textContent = cfg.time;
     root.querySelector("#aTitle").textContent = cfg.title;
     root.querySelector("#aSub").textContent = cfg.sub;
+    root.querySelector("#aDateLabel").textContent = cfg.dateLabel;
+    root.querySelector("#aExtraSlot").innerHTML = cfg.extraHtml;
     root.querySelector("#aChecklist").innerHTML = `
-      <span class="osh-tag">Official Fee: ${cfg.fee}</span>
-      <h3 style="margin-top:12px;">What to Bring to 72 Oyetayo Street</h3>
-      <p class="osh-muted" style="margin:4px 0 14px;">${cfg.time}</p>
+      <span class="osh-tag">Required Documents</span>
+      <h3 style="margin-top:12px;">What to Bring for Verification</h3>
+      <p class="osh-muted" style="margin:4px 0 14px;">${cfg.location} &middot; ${cfg.time}</p>
       <ul class="osh-checklist">${cfg.docs.map(d => `<li>${ICONS.check} <span>${d}</span></li>`).join("")}</ul>
     `;
     root.querySelector("#aDone").style.display = "none";
   }
 
-  root.querySelectorAll("#aTabs button").forEach(b => b.addEventListener("click", () => drawTab(b.dataset.tab)));
+  root.querySelectorAll("#aTabs button").forEach(b => b.addEventListener("click", () => {
+    drawTab(b.dataset.tab);
+    try { history.replaceState(null, "", `/apply?tab=${b.dataset.tab}`); } catch {}
+  }));
+
   root.querySelector("#aForm").addEventListener("submit", e => {
     e.preventDefault();
     const cfg = TABS[cur];
@@ -527,9 +701,18 @@ function renderApply(root) {
     saveStore("oshodi_applications", apps);
     const out = root.querySelector("#aDone");
     out.style.display = "block";
-    out.innerHTML = `<div class="osh-notice-title">${ICONS.check} Booking Confirmed — ${ref}</div><p class="osh-muted" style="margin-top:6px;">${name}, your slot for <strong>${cfg.title}</strong> is reserved for <strong>${date}</strong> at 72 Oyetayo Street, Bolade.</p>`;
+    out.innerHTML = `<div class="osh-notice-title">${ICONS.check} Booking Confirmed — ${ref}</div><p class="osh-muted" style="margin-top:6px;">${name}, your slot for <strong>${cfg.title}</strong> is reserved for <strong>${date}</strong> at ${cfg.location}. Present reference <strong>${ref}</strong> on arrival.</p>`;
     e.target.reset();
     root.querySelector("#aDate").value = defDate;
+  });
+
+  root.querySelector("#aTrackForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const q = root.querySelector("#aTrackIn").value.trim().toUpperCase();
+    const hit = getStore("oshodi_applications", SEED_APPS).find(a => a.id.toUpperCase() === q);
+    root.querySelector("#aTrackOut").innerHTML = hit
+      ? `<div class="osh-notice ok"><div class="osh-notice-title">${hit.id} &middot; ${hit.status}</div><div class="osh-muted" style="margin-top:4px;">${hit.name} — ${hit.service} (${hit.date})</div></div>`
+      : `<div class="osh-notice err">Reference <strong>${q}</strong> not found. Try APP-2027-3019.</div>`;
   });
 
   drawTab(cur);
@@ -555,7 +738,8 @@ function renderPhc(root) {
         <a href="tel:767" class="osh-btn osh-btn-primary" style="margin-left:auto;">${ICONS.phone} Emergency 767 / 112</a>
       </div>
       <div class="osh-grid-2" id="phcGrid"></div>
-    `
+    `,
+    { img: "/media/35a0e6e6cb59af58.jpg", crumb: "Health & Welfare", meta: [{ label: "Accredited PHCs", value: "6 Centres Mapped" }, { label: "24/7 Flagships", value: "Bolade & Isolo PHCs" }, { label: "Emergency Lines", value: "767 / 112 (Toll-Free)" }] }
   );
 
   function draw(q) {
@@ -630,7 +814,8 @@ function renderDashboard(root) {
           <tbody id="dAppsBody"></tbody>
         </table>
       </div>
-    `
+    `,
+    { img: "/assets/housing%20lagos-CWE3GTjr.jpg", crumb: "Executive Governance", meta: [{ label: "Live Sync", value: "Citizen Tickets & Applications" }, { label: "Press Assets", value: "Official Crest & Portraits" }, { label: "Administration", value: "Oshodi-Isolo LGA Secretariat" }] }
   );
 
   function draw() {
