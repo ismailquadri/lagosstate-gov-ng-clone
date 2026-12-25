@@ -1,5 +1,19 @@
 import * as DATA from "./_data.js";
 
+// === OSHODI SUBMISSIONS STORE ===
+const LIVE_SUBMISSIONS = {
+  apps: [
+    { id: "APP-2027-3011", service: "Local Government Identification Certificate", name: "Tunde Balogun", ward: "Mafoluku", date: "2026-12-28", slot: "09:00 AM – 10:30 AM", status: "Slot Confirmed", docs: ["NIN_Slip.pdf"] },
+    { id: "APP-2027-3019", service: "Oshodi Tech Hub (Cohort 1) & Student Bursaries", name: "Chidinma Okafor", ward: "Okota", date: "2026-12-29", slot: "11:00 AM – 01:00 PM", status: "Shortlisted", docs: ["School_ID.jpg"] },
+    { id: "APP-2027-3024", service: "Statutory Marriage Registry Booking", name: "Segun & Funke Adebayo", ward: "Oshodi / Bolade", date: "2027-01-08", slot: "09:00 AM – 10:30 AM", status: "Notice Active", docs: ["Age_Declaration.pdf"] }
+  ],
+  tickets: [
+    { id: "OSH-2027-1402", type: "Faulty Solar Streetlight", ward: "Shogunle", street: "Post Office Bus Stop, Agege Motor Rd", dept: "Works & Infrastructure", status: "Resolved", date: "22 Dec 2026" },
+    { id: "OSH-2027-1418", type: "Blocked Drainage / Gutter", ward: "Mafoluku", street: "Old Ewu Road by Makinde", dept: "Environmental Health", status: "Team Dispatched", date: "24 Dec 2026" },
+    { id: "OSH-2027-1425", type: "Uncollected Refuse Heap", ward: "Orile Oshodi", street: "Oja-Oke Market Entrance", dept: "Environmental Health", status: "Scheduled", date: "25 Dec 2026" }
+  ]
+};
+
 let CACHE = null;
 
 function getStore() {
@@ -217,6 +231,27 @@ export default function handler(req, res) {
   if (sub.startsWith("/forms/mda/")) {
     const mda = decodeURIComponent(sub.slice("/forms/mda/".length)).trim().toLowerCase();
     return res.status(200).json(s.frm_by_lower.get(mda) || { status: "ok", message: "ok", data: [] });
+  }
+
+  if (sub === "/oshodi/submissions") {
+    if (req.method === "POST") {
+      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      const kind = body.kind === "ticket" ? "tickets" : "apps";
+      const prefix = kind === "tickets" ? "OSH" : "APP";
+      const id = body.id || `${prefix}-2027-${Math.floor(1000 + Math.random() * 9000)}`;
+      const record = { ...body, id, createdAt: new Date().toISOString() };
+      delete record.kind;
+      LIVE_SUBMISSIONS[kind].unshift(record);
+      if (LIVE_SUBMISSIONS[kind].length > 200) LIVE_SUBMISSIONS[kind].length = 200;
+      return res.status(201).json({ status: "ok", data: record });
+    }
+    const kind = urlObj.searchParams.get("type") === "tickets" ? "tickets" : "apps";
+    const id = (urlObj.searchParams.get("id") || "").trim().toUpperCase();
+    if (id) {
+      const hit = LIVE_SUBMISSIONS[kind].find(x => x.id.toUpperCase() === id) || null;
+      return res.status(200).json({ status: "ok", data: hit });
+    }
+    return res.status(200).json({ status: "ok", data: LIVE_SUBMISSIONS[kind] });
   }
 
   return res.status(200).json({ status: "ok", data: [] });

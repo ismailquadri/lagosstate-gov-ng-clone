@@ -123,7 +123,7 @@
 }
 .oshodi-whatsapp-fab{
   position:fixed;
-  left:22px;
+  right:22px;
   bottom:22px;
   z-index:9990;
   display:inline-flex;
@@ -146,7 +146,7 @@
 }
 .oshodi-whatsapp-fab svg{width:20px;height:20px;fill:currentColor;flex-shrink:0}
 @media (max-width: 640px){
-  .oshodi-whatsapp-fab{padding:12px;left:16px;bottom:16px}
+  .oshodi-whatsapp-fab{padding:12px;right:16px;bottom:16px}
   .oshodi-whatsapp-fab span{display:none}
 }
 
@@ -958,3 +958,59 @@ select.osh-input:focus{
   .osh-banner-scrim{padding:28px 20px 24px}
   .osh-service-strip{grid-template-columns:1fr}
 }
+
+/* === OSHODI APPLY POLISH === */
+.osh-assist-bar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 18px;
+  margin-bottom:24px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--bg-subtle);
+  font-size:13.5px;
+  color:var(--text-muted);
+}
+.osh-assist-bar > span{
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.osh-assist-bar strong{color:var(--text)}
+.osh-field-err{
+  display:block;
+  margin-top:6px;
+  font-size:12.5px;
+  font-weight:500;
+  color:#dc2626;
+}
+:root[data-theme=dark] .osh-field-err{color:#f87171}
+.osh-file-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:8px;
+}
+.osh-file-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 10px;
+  border-radius:6px;
+  background:var(--bg-subtle);
+  border:1px solid var(--border);
+  font-size:12.5px;
+  color:var(--text);
+}
+.osh-file-chip button{
+  background:none;
+  border:none;
+  color:var(--text-muted);
+  font-size:15px;
+  line-height:1;
+  cursor:pointer;
+  padding:0;
+}
+.osh-file-chip button:hover{color:#dc2626}

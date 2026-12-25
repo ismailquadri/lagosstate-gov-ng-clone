@@ -49,7 +49,7 @@ function shell(title, subtitle, bodyHtml, banner = null) {
     <section class="osh-banner" id="oshBanner" style="background-image:url('${b.img}')">
       <div class="osh-banner-scrim">
         <nav class="osh-crumb" aria-label="Breadcrumb">
-          <a href="/">Home</a><span>/</span><span>${b.crumb || "Citizen Services"}</span>
+          <a href="/">Home</a><span>/</span><span id="oshBannerCrumb">${b.crumb || "Citizen Services"}</span>
         </nav>
         <h1 id="oshBannerTitle">${title}</h1>
         <p id="oshBannerSub">${subtitle}</p>
@@ -286,7 +286,7 @@ function renderWardFinder(root) {
       </div>
       <div id="sList" class="osh-stack"></div>
     `,
-    { img: "/assets/housing%20lagos-CWE3GTjr.jpg", crumb: "Jurisdiction & Wards", meta: [{ label: "Councils Covered", value: "Oshodi-Isolo LGA, Isolo & Ejigbo LCDAs" }, { label: "Main Secretariat", value: "72 Oyetayo St, Bolade" }, { label: "Lookup Speed", value: "Instant Street Search" }] }
+    { img: "/assets/oshodi-day-poster.jpg", crumb: "Jurisdiction & Wards", meta: [{ label: "Councils Covered", value: "Oshodi-Isolo LGA, Isolo & Ejigbo LCDAs" }, { label: "Main Secretariat", value: "72 Oyetayo St, Bolade" }, { label: "Lookup Speed", value: "Instant Street Search" }] }
   );
 
   function draw(q) {
@@ -461,6 +461,61 @@ function renderReport(root) {
 }
 
 // 5. ONLINE PRE-APPLICATION HUB (/apply)
+function nextBusinessDay(offsetDays = 1) {
+  const holidays = new Set(["2026-12-25", "2026-12-26", "2027-01-01"]);
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  while (d.getDay() === 0 || d.getDay() === 6 || holidays.has(d.toISOString().split("T")[0])) {
+    d.setDate(d.getDate() + 1);
+  }
+  return d.toISOString().split("T")[0];
+}
+
+function isClosedDay(iso) {
+  if (!iso) return false;
+  const holidays = new Set(["2026-12-25", "2026-12-26", "2027-01-01"]);
+  const [y, m, day] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, day);
+  return dt.getDay() === 0 || dt.getDay() === 6 || holidays.has(iso);
+}
+
+function openBookingSlip(rec) {
+  const w = window.open("", "_blank", "width=760,height=840");
+  if (!w) return;
+  w.document.write(`<!doctype html><html><head><title>Booking Slip — ${rec.id}</title><style>
+    body{font-family:system-ui,-apple-system,sans-serif;color:#131313;padding:36px;max-width:680px;margin:0 auto;line-height:1.55}
+    .head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #0f4531;padding-bottom:16px;margin-bottom:24px}
+    .badge{background:#0f4531;color:#fff;padding:6px 12px;border-radius:6px;font-weight:700;font-size:13px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin:20px 0;padding:18px;border:1px solid #e5e7eb;border-radius:10px}
+    .grid span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#666}
+    .grid strong{font-size:14.5px}
+    ul{padding-left:18px;font-size:13.5px;color:#333}
+    .foot{margin-top:28px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:12px;color:#666}
+    @media print{.noprint{display:none}}
+  </style></head><body>
+    <div class="head">
+      <div><strong style="font-size:18px;color:#0f4531;">Oshodi-Isolo Local Government</strong><div style="font-size:12.5px;color:#555;">72 Oyetayo Street, Bolade, Oshodi, Lagos State</div></div>
+      <div class="badge">${rec.id}</div>
+    </div>
+    <h2 style="margin:0 0 6px;">Official Pre-Application Booking Slip</h2>
+    <p style="margin:0;color:#555;font-size:14px;">Present this slip (printed or on your phone) at the Secretariat counter for fast-track verification.</p>
+    <div class="grid">
+      <div><span>Service</span><strong>${rec.service}</strong></div>
+      <div><span>Official Fee</span><strong>${rec.fee}</strong></div>
+      <div><span>Applicant Name</span><strong>${rec.name}</strong></div>
+      <div><span>Ward / Area</span><strong>${rec.ward}</strong></div>
+      <div><span>Appointment Date</span><strong>${rec.date}</strong></div>
+      <div><span>Time Slot</span><strong>${rec.slot}</strong></div>
+      <div><span>Location / Counter</span><strong>${rec.location}</strong></div>
+      <div><span>Uploaded Files</span><strong>${rec.docs && rec.docs.length ? rec.docs.join(", ") : "None (bring originals)"}</strong></div>
+    </div>
+    <h3 style="font-size:14px;margin:18px 0 8px;">Required Originals to Bring</h3>
+    <ul>${(rec.checklist || []).map(d => `<li>${d}</li>`).join("")}</ul>
+    <div class="foot">Notice: Official fees are payable strictly into designated Oshodi-Isolo Local Government revenue accounts — never cash to unauthorized middlemen. Helpline: 01-493-1800.</div>
+    <p class="noprint" style="margin-top:20px;"><button onclick="window.print()" style="background:#0f4531;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:600;cursor:pointer;">Print / Save as PDF</button></p>
+  </body></html>`);
+  w.document.close();
+}
+
 function renderApply(root) {
   const TABS = {
     lgid: {
@@ -470,9 +525,10 @@ function renderApply(root) {
       fee: "₦2,500",
       time: "Same-day collection · Room 12",
       location: "72 Oyetayo Street, Bolade",
-      img: "/assets/housing%20lagos-CWE3GTjr.jpg",
+      img: "/assets/oshodi-day-poster.jpg",
       crumb: "LGA Identification",
-      dateLabel: "Preferred Collection Date",
+      dateLabel: "Preferred Collection Date (Mon–Fri)",
+      uploadHint: "Upload NIN Slip, Passport Photo, or Utility Bill (JPG, PNG, PDF · max 5 MB)",
       extraHtml: `
         <div>
           <label class="osh-label" for="aExtra">Purpose of Certificate</label>
@@ -494,7 +550,8 @@ function renderApply(root) {
       location: "Marriage Registry, Bolade Secretariat",
       img: "/assets/banner-report.jpg",
       crumb: "Marriage Registry",
-      dateLabel: "Preferred Notice / Registry Date",
+      dateLabel: "Preferred Notice / Registry Date (Mon–Fri)",
+      uploadHint: "Upload Birth Certificates / Age Declarations & IDs (JPG, PNG, PDF · max 5 MB)",
       extraHtml: `
         <div class="osh-grid-2">
           <div><label class="osh-label" for="aExtra">Partner's Full Name</label><input id="aExtra" class="osh-input" type="text" placeholder="e.g. Amina Yusuf" required /></div>
@@ -514,7 +571,8 @@ function renderApply(root) {
       location: "Revenue & Commerce Unit, Bolade",
       img: "/assets/banner-sme.jpg",
       crumb: "Business & SME Permits",
-      dateLabel: "Preferred Inspection / Verification Date",
+      dateLabel: "Preferred Verification Date (Mon–Fri)",
+      uploadHint: "Upload Previous Receipt (if renewing) or Owner ID (JPG, PNG, PDF · max 5 MB)",
       extraHtml: `
         <div class="osh-grid-2">
           <div><label class="osh-label" for="aExtra">Business / Shop Name</label><input id="aExtra" class="osh-input" type="text" placeholder="e.g. Bolade Electronics & Co." required /></div>
@@ -534,7 +592,8 @@ function renderApply(root) {
       location: "Bolade Tech Hub & Isolo Civic Centre",
       img: "/assets/banner-techhub.jpg",
       crumb: "Youth Tech Hub & Education",
-      dateLabel: "Preferred Onboarding / Screening Date",
+      dateLabel: "Preferred Screening Date (Mon–Fri)",
+      uploadHint: "Upload School ID, NIN, or Oshodi-Isolo Residency Proof (JPG, PNG, PDF · max 5 MB)",
       extraHtml: `
         <div class="osh-grid-2">
           <div>
@@ -559,6 +618,7 @@ function renderApply(root) {
   let cur = new URLSearchParams(window.location.search).get("tab") || "lgid";
   if (!TABS[cur]) cur = "lgid";
   const init = TABS[cur];
+  let uploadedFiles = [];
 
   root.innerHTML = shell(
     init.title,
@@ -574,19 +634,24 @@ function renderApply(root) {
       </div>
 
       <div class="osh-steps">
-        <div class="osh-step"><span>01</span><div><strong>Pre-Apply Online</strong><p>Submit your details and choose a convenient date in under 2 minutes.</p></div></div>
-        <div class="osh-step"><span>02</span><div><strong>Get Your Reference Code</strong><p>Receive an instant <code>APP-2027-XXXX</code> booking confirmation.</p></div></div>
-        <div class="osh-step"><span>03</span><div><strong>Fast-Track Verification</strong><p>Present your documents at 72 Oyetayo Street with zero queue delays.</p></div></div>
+        <div class="osh-step"><span>01</span><div><strong>Pre-Apply &amp; Upload Docs</strong><p>Complete your details and attach supporting documents in under 2 minutes.</p></div></div>
+        <div class="osh-step"><span>02</span><div><strong>Download Booking Slip</strong><p>Receive an instant <code>APP-2027-XXXX</code> reference slip &amp; WhatsApp copy.</p></div></div>
+        <div class="osh-step"><span>03</span><div><strong>Fast-Track Verification</strong><p>Bring originals to 72 Oyetayo Street at your booked slot with zero queue delays.</p></div></div>
+      </div>
+
+      <div class="osh-assist-bar">
+        <span>${ICONS.phone} Prefer to book by phone or need help in <strong>English, Yorùbá or Pidgin</strong>? Call <a href="tel:014931800" class="osh-link">01-493-1800</a> (Mon–Fri, 8 AM – 4 PM).</span>
       </div>
 
       <div class="osh-split">
         <div class="osh-card">
-          <div class="osh-meta-row" style="margin-bottom:6px;">
+          <div class="osh-meta-row" style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+            <div>
+              <h2 style="margin:0;font-size:19px;font-weight:700;">Applicant Details</h2>
+              <span class="osh-muted" id="aTimeTag" style="font-size:13px;">${init.time} &middot; ${init.location}</span>
+            </div>
             <span class="osh-tag" id="aFeeTag">Official Fee: ${init.fee}</span>
-            <span class="osh-muted" id="aTimeTag" style="font-size:12.5px;">${init.time}</span>
           </div>
-          <h2 id="aTitle" style="margin:6px 0 4px;font-size:21px;font-weight:700;">${init.title}</h2>
-          <p id="aSub" class="osh-muted" style="margin-bottom:22px;">${init.sub}</p>
           <form id="aForm" class="osh-form">
             <div><label class="osh-label" for="aName">Full Name (as on NIN / ID)</label><input id="aName" class="osh-input" type="text" required placeholder="e.g. Ibrahim Adeyemi" /></div>
             <div class="osh-grid-2">
@@ -601,17 +666,33 @@ function renderApply(root) {
             </div>
             <div id="aExtraSlot"></div>
             <div class="osh-grid-2">
-              <div><label class="osh-label" for="aDate" id="aDateLabel">${init.dateLabel}</label><input id="aDate" class="osh-input" type="date" required /></div>
               <div>
-                <label class="osh-label" for="aSlot">Time Slot</label>
-                <select id="aSlot" class="osh-input"><option>09:00 AM – 10:30 AM</option><option>11:00 AM – 01:00 PM</option><option>02:00 PM – 03:30 PM</option></select>
+                <label class="osh-label" for="aDate" id="aDateLabel">${init.dateLabel}</label>
+                <input id="aDate" class="osh-input" type="date" required />
+                <small id="aDateErr" class="osh-field-err" style="display:none;"></small>
               </div>
+              <div>
+                <label class="osh-label" for="aSlot">Available Time Slot</label>
+                <select id="aSlot" class="osh-input">
+                  <option value="09:00 AM – 10:30 AM">09:00 AM – 10:30 AM (6 slots left)</option>
+                  <option value="11:00 AM – 01:00 PM">11:00 AM – 01:00 PM (4 slots left)</option>
+                  <option value="02:00 PM – 03:30 PM">02:00 PM – 03:30 PM (8 slots left)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="osh-label" for="aFiles">Supporting Documents (Optional Pre-Upload · Encrypted under NDPA)</label>
+              <label class="osh-upload" for="aFiles">
+                ${ICONS.upload} <span id="aUploadHint">${init.uploadHint}</span>
+                <input id="aFiles" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple />
+              </label>
+              <div id="aFileList" class="osh-file-list"></div>
             </div>
             <label class="osh-consent">
               <input type="checkbox" required />
-              <span>I consent to Oshodi-Isolo Local Government processing my details in compliance with the Nigeria Data Protection Act (NDPA). <a href="/privacy" class="osh-link">Privacy Policy</a></span>
+              <span>I consent to Oshodi-Isolo Local Government processing my details and uploaded documents in compliance with the Nigeria Data Protection Act (NDPA). <a href="/privacy" class="osh-link">Privacy Policy</a></span>
             </label>
-            <button type="submit" class="osh-btn osh-btn-primary">Submit Pre-Application ${ICONS.arrow}</button>
+            <button type="submit" id="aSubmitBtn" class="osh-btn osh-btn-primary">Submit Pre-Application &amp; Reserve Slot ${ICONS.arrow}</button>
           </form>
           <div id="aDone" class="osh-notice ok" style="display:none;"></div>
         </div>
@@ -651,8 +732,43 @@ function renderApply(root) {
     }
   );
 
-  const defDate = new Date(Date.now() + 2 * 86400000).toISOString().split("T")[0];
-  root.querySelector("#aDate").value = defDate;
+  const defDate = nextBusinessDay(1);
+  const dateInput = root.querySelector("#aDate");
+  const dateErr = root.querySelector("#aDateErr");
+  dateInput.min = defDate;
+  dateInput.value = defDate;
+
+  function validateDate() {
+    if (isClosedDay(dateInput.value)) {
+      dateErr.textContent = "Secretariat is open Monday–Friday (excluding public holidays). Please select a weekday.";
+      dateErr.style.display = "block";
+      return false;
+    }
+    dateErr.style.display = "none";
+    return true;
+  }
+  dateInput.addEventListener("change", validateDate);
+
+  function renderFiles() {
+    const listEl = root.querySelector("#aFileList");
+    listEl.innerHTML = uploadedFiles.map((f, i) => `
+      <span class="osh-file-chip">${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB) <button type="button" data-rm="${i}" aria-label="Remove">&times;</button></span>
+    `).join("");
+    listEl.querySelectorAll("button[data-rm]").forEach(btn => btn.addEventListener("click", () => {
+      uploadedFiles.splice(Number(btn.dataset.rm), 1);
+      renderFiles();
+    }));
+  }
+
+  root.querySelector("#aFiles").addEventListener("change", e => {
+    const incoming = Array.from(e.target.files || []);
+    for (const f of incoming) {
+      if (f.size > 5 * 1024 * 1024) continue;
+      if (uploadedFiles.length < 3) uploadedFiles.push({ name: f.name, size: f.size });
+    }
+    e.target.value = "";
+    renderFiles();
+  });
 
   function drawTab(t) {
     cur = t;
@@ -661,6 +777,8 @@ function renderApply(root) {
     const banner = root.querySelector("#oshBanner");
     if (banner) {
       banner.style.backgroundImage = `url('${cfg.img}')`;
+      const crumbEl = root.querySelector("#oshBannerCrumb");
+      if (crumbEl) crumbEl.textContent = cfg.crumb;
       root.querySelector("#oshBannerTitle").textContent = cfg.title;
       root.querySelector("#oshBannerSub").textContent = cfg.sub;
       root.querySelector("#oshBannerMeta").innerHTML = `<div class="osh-banner-meta">
@@ -670,13 +788,12 @@ function renderApply(root) {
       </div>`;
     }
     root.querySelector("#aFeeTag").textContent = `Official Fee: ${cfg.fee}`;
-    root.querySelector("#aTimeTag").textContent = cfg.time;
-    root.querySelector("#aTitle").textContent = cfg.title;
-    root.querySelector("#aSub").textContent = cfg.sub;
+    root.querySelector("#aTimeTag").textContent = `${cfg.time} · ${cfg.location}`;
     root.querySelector("#aDateLabel").textContent = cfg.dateLabel;
+    root.querySelector("#aUploadHint").textContent = cfg.uploadHint;
     root.querySelector("#aExtraSlot").innerHTML = cfg.extraHtml;
     root.querySelector("#aChecklist").innerHTML = `
-      <span class="osh-tag">Required Documents</span>
+      <span class="osh-tag">Required Originals</span>
       <h3 style="margin-top:12px;">What to Bring for Verification</h3>
       <p class="osh-muted" style="margin:4px 0 14px;">${cfg.location} &middot; ${cfg.time}</p>
       <ul class="osh-checklist">${cfg.docs.map(d => `<li>${ICONS.check} <span>${d}</span></li>`).join("")}</ul>
@@ -689,29 +806,71 @@ function renderApply(root) {
     try { history.replaceState(null, "", `/apply?tab=${b.dataset.tab}`); } catch {}
   }));
 
-  root.querySelector("#aForm").addEventListener("submit", e => {
+  let lastRecord = null;
+
+  root.querySelector("#aForm").addEventListener("submit", async e => {
     e.preventDefault();
+    if (!validateDate()) { dateInput.focus(); return; }
     const cfg = TABS[cur];
-    const ref = makeId("APP");
+    const btn = root.querySelector("#aSubmitBtn");
+    btn.disabled = true;
     const name = root.querySelector("#aName").value.trim();
+    const phone = root.querySelector("#aPhone").value.trim();
     const ward = root.querySelector("#aWard").value;
-    const date = root.querySelector("#aDate").value;
+    const date = dateInput.value;
+    const slot = root.querySelector("#aSlot").value;
+    const docs = uploadedFiles.map(f => f.name);
+    let ref = makeId("APP");
+
+    const payload = { kind: "app", id: ref, service: cfg.title, fee: cfg.fee, location: cfg.location, name, phone, ward, date, slot, docs, status: "Slot Confirmed" };
+    try {
+      const resp = await fetch("/api/v2/oshodi/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        const j = await resp.json();
+        if (j?.data?.id) ref = j.data.id;
+      }
+    } catch {}
+
     const apps = getStore("oshodi_applications", SEED_APPS);
-    apps.unshift({ id: ref, service: cfg.title, name, ward, date, status: "Slot Booked" });
+    apps.unshift({ id: ref, service: cfg.title, name, ward, date, slot, docs, status: "Slot Confirmed" });
     saveStore("oshodi_applications", apps);
+
+    lastRecord = { ...payload, id: ref, checklist: cfg.docs };
+    const waText = encodeURIComponent(`Oshodi-Isolo Booking Confirmed | Ref: ${ref} | Service: ${cfg.title} | Name: ${name} | Date: ${date} (${slot}) | Location: ${cfg.location}`);
     const out = root.querySelector("#aDone");
     out.style.display = "block";
-    out.innerHTML = `<div class="osh-notice-title">${ICONS.check} Booking Confirmed — ${ref}</div><p class="osh-muted" style="margin-top:6px;">${name}, your slot for <strong>${cfg.title}</strong> is reserved for <strong>${date}</strong> at ${cfg.location}. Present reference <strong>${ref}</strong> on arrival.</p>`;
+    out.innerHTML = `
+      <div class="osh-notice-title">${ICONS.check} Booking Confirmed — ${ref}</div>
+      <p class="osh-muted" style="margin:6px 0 14px;">${name}, your slot for <strong>${cfg.title}</strong> is reserved for <strong>${date} (${slot})</strong> at ${cfg.location}. Save your booking slip below.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="aPrintSlip" class="osh-btn osh-btn-primary">${ICONS.download} Print / Save Booking Slip</button>
+        <a href="https://wa.me/23414931800?text=${waText}" target="_blank" rel="noopener noreferrer" class="osh-btn osh-btn-outline">Send Copy to WhatsApp ${ICONS.arrow}</a>
+      </div>`;
+    out.querySelector("#aPrintSlip").addEventListener("click", () => openBookingSlip(lastRecord));
+
     e.target.reset();
-    root.querySelector("#aDate").value = defDate;
+    uploadedFiles = [];
+    renderFiles();
+    dateInput.value = defDate;
+    btn.disabled = false;
   });
 
-  root.querySelector("#aTrackForm").addEventListener("submit", e => {
+  root.querySelector("#aTrackForm").addEventListener("submit", async e => {
     e.preventDefault();
     const q = root.querySelector("#aTrackIn").value.trim().toUpperCase();
-    const hit = getStore("oshodi_applications", SEED_APPS).find(a => a.id.toUpperCase() === q);
+    let hit = getStore("oshodi_applications", SEED_APPS).find(a => a.id.toUpperCase() === q);
+    if (!hit) {
+      try {
+        const r = await fetch(`/api/v2/oshodi/submissions?type=apps&id=${encodeURIComponent(q)}`);
+        if (r.ok) { const j = await r.json(); if (j?.data) hit = j.data; }
+      } catch {}
+    }
     root.querySelector("#aTrackOut").innerHTML = hit
-      ? `<div class="osh-notice ok"><div class="osh-notice-title">${hit.id} &middot; ${hit.status}</div><div class="osh-muted" style="margin-top:4px;">${hit.name} — ${hit.service} (${hit.date})</div></div>`
+      ? `<div class="osh-notice ok"><div class="osh-notice-title">${hit.id} &middot; ${hit.status}</div><div class="osh-muted" style="margin-top:4px;">${hit.name} — ${hit.service} (${hit.date}${hit.slot ? ", " + hit.slot : ""})</div></div>`
       : `<div class="osh-notice err">Reference <strong>${q}</strong> not found. Try APP-2027-3019.</div>`;
   });
 
@@ -815,7 +974,7 @@ function renderDashboard(root) {
         </table>
       </div>
     `,
-    { img: "/assets/housing%20lagos-CWE3GTjr.jpg", crumb: "Executive Governance", meta: [{ label: "Live Sync", value: "Citizen Tickets & Applications" }, { label: "Press Assets", value: "Official Crest & Portraits" }, { label: "Administration", value: "Oshodi-Isolo LGA Secretariat" }] }
+    { img: "/assets/oshodi-day-poster.jpg", crumb: "Executive Governance", meta: [{ label: "Live Sync", value: "Citizen Tickets & Applications" }, { label: "Press Assets", value: "Official Crest & Portraits" }, { label: "Administration", value: "Oshodi-Isolo LGA Secretariat" }] }
   );
 
   function draw() {
