@@ -671,3 +671,120 @@
   .osh-inline-form{flex-direction:column}
   .osh-row-card{flex-direction:column;align-items:flex-start}
 }
+
+/* === OSHODI DROPDOWN POLISH === */
+.appHeader .navigation .seth_nav .parentName .hovering,
+.appHeader .navigation .button__search .parentName .hovering{
+  text-transform:none !important;
+  letter-spacing:0 !important;
+  position:absolute;
+  top:76px;
+  left:50% !important;
+  transform:translateX(-50%);
+  width:min(820px, calc(100vw - 48px)) !important;
+  padding:24px 28px 26px !important;
+  background-color:var(--bg);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-top:1px solid var(--border);
+  border-radius:0 0 16px 16px;
+  box-shadow:0 18px 42px rgba(0,0,0,.09);
+  z-index:120 !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px 14px;
+}
+:root[data-theme=dark] .appHeader .navigation .seth_nav .parentName .hovering,
+:root[data-theme=dark] .appHeader .navigation .button__search .parentName .hovering{
+  box-shadow:0 22px 48px rgba(0,0,0,.55);
+}
+.appHeader .navigation .seth_nav .parentName:hover .hovering,
+.appHeader .navigation .button__search .parentName:hover .hovering{
+  display:grid !important;
+}
+.appHeader .navigation .seth_nav .parentName .hovering .title,
+.appHeader .navigation .button__search .parentName .hovering .title{
+  grid-column:1 / -1;
+  width:100% !important;
+  font-size:15px !important;
+  font-weight:600 !important;
+  line-height:1.4 !important;
+  color:var(--text-muted) !important;
+  margin:0 0 8px !important;
+  padding:0 0 14px !important;
+  border-bottom:1px solid var(--border);
+}
+.appHeader .navigation .seth_nav .parentName .hovering .hover,
+.appHeader .navigation .button__search .parentName .hovering .hover{
+  margin:0 !important;
+  padding:12px 14px !important;
+  border:1px solid transparent !important;
+  border-radius:10px;
+  gap:4px !important;
+  background:transparent;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.appHeader .navigation .seth_nav .parentName .hovering .hover:last-child,
+.appHeader .navigation .button__search .parentName .hovering .hover:last-child{
+  padding-bottom:12px !important;
+}
+.appHeader .navigation .seth_nav .parentName .hovering .hover:hover,
+.appHeader .navigation .button__search .parentName .hovering .hover:hover{
+  background:var(--bg-subtle);
+  border-color:var(--border) !important;
+  color:var(--brand-ink,#0f4531);
+}
+.appHeader .navigation .seth_nav .parentName .hovering .hover p,
+.appHeader .navigation .button__search .parentName .hovering .hover p{
+  font-size:14px !important;
+  font-weight:600 !important;
+  line-height:1.35;
+  margin:0;
+  gap:6px !important;
+  color:var(--text);
+}
+.appHeader .navigation .seth_nav .parentName .hovering .hover:hover p,
+.appHeader .navigation .button__search .parentName .hovering .hover:hover p{
+  gap:10px !important;
+  color:var(--brand-ink,#0f4531);
+}
+.appHeader .navigation .seth_nav .parentName .hovering .hover span,
+.appHeader .navigation .button__search .parentName .hovering .hover span{
+  width:100% !important;
+  font-size:12.5px !important;
+  line-height:1.45 !important;
+  color:var(--text-muted) !important;
+  text-transform:none !important;
+}
+
+/* Custom polished <select> dropdowns for Oshodi modules */
+select.osh-input{
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  appearance:none;
+  height:44px;
+  padding:0 40px 0 14px;
+  border-radius:10px;
+  cursor:pointer;
+  color-scheme:light;
+  background-color:var(--bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23555555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 13px center;
+  background-size:15px 15px;
+  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
+}
+:root[data-theme=dark] select.osh-input{
+  color-scheme:dark;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a8b4ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+select.osh-input:hover{
+  border-color:var(--text-muted);
+  background-color:var(--bg-subtle);
+}
+select.osh-input:focus{
+  border-color:var(--brand-ink,#0f4531);
+  box-shadow:0 0 0 3px rgba(15,69,49,.12);
+}
+:root[data-theme=dark] select.osh-input:focus{
+  box-shadow:0 0 0 3px rgba(143,211,168,.16);
+}
