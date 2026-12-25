@@ -1047,3 +1047,5 @@ select.osh-input:focus{
 }
 :root[data-theme=dark] .osh-demo-bar strong{color:#fbbf24}
 .osh-demo-bar span{color:var(--text-muted)}
+
+.appHeader .parentName:focus-visible{outline:2px solid var(--brand-ink,#0f4531);outline-offset:4px;border-radius:6px;}

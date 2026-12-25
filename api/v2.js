@@ -105,6 +105,20 @@ export default function handler(req, res) {
 
   if (sub === "/oshodi/submissions") {
     const q = req.query || {};
+    const VALID_TICKET_STATUSES = new Set([
+      "Logged — Routed",
+      "Scheduled",
+      "Team Dispatched",
+      "Escalated — Council Manager",
+      "Resolved"
+    ]);
+    const isValidPhone = v => {
+      const s = String(v || "").trim();
+      if (!s || /[a-zA-Z]/.test(s)) return false;
+      const digits = s.replace(/\D/g, "");
+      return digits.length >= 10 && digits.length <= 14;
+    };
+
     if (req.method === "POST") {
       let body = {};
       try {
@@ -114,19 +128,58 @@ export default function handler(req, res) {
       }
       const kind = body.kind === "ticket" ? "tickets" : "apps";
       const prefix = kind === "tickets" ? "OSH" : "APP";
+
+      if (kind === "apps") {
+        if (!String(body.name || "").trim() || !String(body.service || "").trim() || !String(body.date || "").trim()) {
+          return res.status(400).json({ status: "error", message: "Missing required application fields (name, service, date)." });
+        }
+        if (!isValidPhone(body.phone)) {
+          return res.status(400).json({ status: "error", message: "Invalid phone number format. Enter 10–14 digits (e.g. 0803 000 0000)." });
+        }
+        const dupSlot = LIVE_SUBMISSIONS.apps.find(a =>
+          String(a.name || "").trim().toLowerCase() === String(body.name).trim().toLowerCase() &&
+          String(a.service || "").trim().toLowerCase() === String(body.service).trim().toLowerCase() &&
+          String(a.date || "").trim() === String(body.date).trim() &&
+          String(a.slot || "").trim() === String(body.slot || "").trim()
+        );
+        if (dupSlot) {
+          return res.status(409).json({ status: "error", message: `Duplicate booking detected (${dupSlot.id}) for this applicant, date, and time slot.` });
+        }
+      } else {
+        if (!String(body.type || "").trim() || !String(body.ward || "").trim() || !String(body.street || "").trim()) {
+          return res.status(400).json({ status: "error", message: "Missing required report fields (type, ward, street)." });
+        }
+        if (body.phone && !isValidPhone(body.phone)) {
+          return res.status(400).json({ status: "error", message: "Invalid phone number format." });
+        }
+      }
+
       const id = String(body.id || `${prefix}-2027-${Math.floor(1000 + Math.random() * 9000)}`).trim().toUpperCase();
+      if (LIVE_SUBMISSIONS[kind].some(x => x.id.toUpperCase() === id)) {
+        return res.status(409).json({ status: "error", message: `Duplicate reference ID: ${id}` });
+      }
+
+      const status = kind === "tickets" ? (body.status || "Logged — Routed") : (body.status || "Slot Confirmed");
+      if (kind === "tickets" && !VALID_TICKET_STATUSES.has(status)) {
+        return res.status(400).json({ status: "error", message: `Invalid ticket status: ${status}` });
+      }
+
+      const maskedPhone = body.phone ? String(body.phone).replace(/\D/g, "").replace(/^(\d{4})\d+(\d{3})$/, "$1***$2") : null;
       const record = {
         ...body,
         id,
+        status,
+        phone: maskedPhone,
         demo: true,
         createdAt: new Date().toISOString(),
-        audit: [{ at: new Date().toISOString(), action: "created", status: body.status || "Logged" }]
+        audit: [{ at: new Date().toISOString(), action: "created", status }]
       };
       delete record.kind;
       LIVE_SUBMISSIONS[kind].unshift(record);
       if (LIVE_SUBMISSIONS[kind].length > 200) LIVE_SUBMISSIONS[kind].length = 200;
       return res.status(201).json({ status: "ok", mode: "concept-demo-memory", data: record });
     }
+
     if (req.method === "PATCH") {
       let body = {};
       try {
@@ -138,9 +191,19 @@ export default function handler(req, res) {
       const id = String(body.id || "").trim().toUpperCase();
       const target = LIVE_SUBMISSIONS[kind].find(x => x.id.toUpperCase() === id);
       if (!target) return res.status(404).json({ status: "error", message: "Record not found" });
-      if (body.status) target.status = body.status;
-      if (body.assignee) target.assignee = body.assignee;
-      if (body.escalated) {
+
+      if (body.status !== undefined) {
+        if (kind === "tickets" && !VALID_TICKET_STATUSES.has(body.status)) {
+          return res.status(400).json({ status: "error", message: `Invalid ticket status: ${body.status}` });
+        }
+        target.status = body.status;
+        if (body.status === "Resolved") {
+          target.escalated = false;
+          target.resolvedAt = new Date().toISOString();
+        }
+      }
+      if (body.assignee !== undefined) target.assignee = String(body.assignee).trim();
+      if (body.escalated === true && target.status !== "Resolved") {
         target.escalated = true;
         target.escalationNote = body.escalationNote || "Escalated for supervisory review";
       }
@@ -148,6 +211,7 @@ export default function handler(req, res) {
       target.audit.push({ at: new Date().toISOString(), action: "updated", status: target.status, assignee: target.assignee || null });
       return res.status(200).json({ status: "ok", mode: "concept-demo-memory", data: target });
     }
+
     const kind = q.type === "tickets" ? "tickets" : "apps";
     const id = String(q.id || "").trim().toUpperCase();
     if (id) {

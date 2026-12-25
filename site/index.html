@@ -2,6 +2,7 @@
 <html lang="en">
 
   <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
@@ -14,8 +15,7 @@
       } catch (e) {}
     </script>
     <link rel="icon" href="/favicon.ico" />
-    <!-- <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" /> -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <!-- -->
     <meta name="theme-color" content="#1c3f3a" />
     <meta
       name="description"
@@ -35,8 +35,6 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 
-    <script src="/vendor/dotlottie/dotlottie-player.mjs" type="module"></script> 
-
     <!-- Google tag (gtag.js) -->
     <!-- Offline clone: external gtag disabled -->
     
@@ -50,9 +48,32 @@
 
     </script>
 
-    <script type="module" crossorigin src="/assets/index-B73jjjB-.js?v=oshodi20"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-Mws4XaHg.css?v=oshodi20">
-  </head>
+    <script type="module" crossorigin src="/assets/index-B73jjjB-.js?v=oshodi21"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Mws4XaHg.css?v=oshodi21">
+    <script>
+    (function(){
+      var tabMap = { techhub: "/tech-hub", lgid: "/lga-id", marriage: "/marriage-registry", shop: "/shop-permit" };
+      var t = new URLSearchParams(window.location.search).get("tab");
+      if (t && tabMap[t] && (window.location.pathname === "/" || window.location.pathname === "")) {
+        window.location.replace(tabMap[t]);
+      }
+      function enhanceNav(){
+        document.querySelectorAll(".appHeader .parentName").forEach(function(el){
+          if (el.getAttribute("tabindex") !== "0") {
+            el.setAttribute("tabindex", "0");
+            el.setAttribute("role", "button");
+            el.addEventListener("keydown", function(ev){
+              if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); el.click(); }
+            });
+          }
+        });
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", enhanceNav);
+      else enhanceNav();
+      new MutationObserver(enhanceNav).observe(document.documentElement, { childList: true, subtree: true });
+    })();
+  </script>
+</head>
 
   <body>
 

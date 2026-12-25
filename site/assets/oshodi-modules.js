@@ -40,6 +40,30 @@ function makeId(prefix) {
   return `${prefix}-2027-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
+function isValidPhone(v) {
+  const s = String(v || "").trim();
+  if (!s || /[a-zA-Z]/.test(s)) return false;
+  const digits = s.replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 14;
+}
+
+function preselectWard(sel) {
+  const w = new URLSearchParams(window.location.search).get("ward");
+  if (!w || !sel) return;
+  const clean = w.trim();
+  const match = Array.from(sel.options).find(o => o.value.toLowerCase().includes(clean.toLowerCase()) || clean.toLowerCase().includes(o.value.toLowerCase()));
+  if (match) {
+    sel.value = match.value;
+  } else {
+    const opt = document.createElement("option");
+    opt.value = clean;
+    opt.textContent = clean;
+    sel.insertBefore(opt, sel.firstChild);
+    sel.value = clean;
+  }
+}
+
+
 function shell(title, subtitle, bodyHtml, banner = null) {
   const b = banner || {};
   const metaHtml = (b.meta && b.meta.length)
@@ -322,8 +346,8 @@ function renderWardFinder(root) {
           <p class="osh-muted" style="margin-top:2px;font-size:13px;">${s.note}</p>
         </div>
         <div class="osh-row-actions">
-          <a href="/report" class="osh-btn osh-btn-primary">Report Issue</a>
-          <a href="/lga-id" class="osh-btn osh-btn-outline">Pre-Apply</a>
+          <a href="/report?ward=${encodeURIComponent(s.ward.replace(/^Ward [A-Z0-9]+\s*[—–-]\s*/i, ''))}" class="osh-btn osh-btn-primary">Report Issue</a>
+          <a href="/lga-id?ward=${encodeURIComponent(s.ward.replace(/^Ward [A-Z0-9]+\s*[—–-]\s*/i, ''))}" class="osh-btn osh-btn-outline">Pre-Apply</a>
         </div>
       </div>
     `).join("") || `<div class="osh-card"><p class="osh-muted">No matching street found. Call +234 1 493 1800 or use the WhatsApp Desk for assistance.</p></div>`;
@@ -459,18 +483,41 @@ function renderReport(root) {
     );
   });
 
+  preselectWard(root.querySelector("#rWard"));
+
   root.querySelector("#rForm").addEventListener("submit", async e => {
     e.preventDefault();
+    const out = root.querySelector("#rDone");
+    const phone = root.querySelector("#rPhone").value.trim();
+    if (!isValidPhone(phone)) {
+      out.className = "osh-notice err";
+      out.style.display = "block";
+      out.innerHTML = `<div class="osh-notice-title">${ICONS.alert} Invalid Phone Number</div><p class="osh-muted" style="margin-top:4px;">Enter a valid 10–14 digit Nigerian phone number (e.g. 0803 000 0000).</p>`;
+      root.querySelector("#rPhone").focus();
+      return;
+    }
     const type = root.querySelector("#rType").value;
     const ward = root.querySelector("#rWard").value;
     const street = root.querySelector("#rStreet").value.trim();
+    const photoFile = root.querySelector("#rPhoto").files?.[0];
+    const photoName = photoFile ? photoFile.name : null;
     const id = makeId("OSH");
     const sla = SLA_MAP[type] || "72 hours";
     const dept = (type.includes("Drainage") || type.includes("Refuse")) ? "Environmental Health" : (type.includes("Revenue") ? "Revenue & Commerce" : "Works & Infrastructure");
-    const rec = { id, type, ward, street, dept, sla, assignee: "Unassigned", status: "Logged — Routed", date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) };
+    let rec = { id, type, ward, street, phone, photoName, dept, sla, assignee: "Unassigned", status: "Logged — Routed", date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) };
 
     try {
-      await fetch("/api/v2/oshodi/submissions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", ...rec }) });
+      const resp = await fetch("/api/v2/oshodi/submissions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", ...rec }) });
+      if (!resp.ok) {
+        let msg = `Server rejected report (HTTP ${resp.status}).`;
+        try { const errJ = await resp.json(); if (errJ?.message) msg = errJ.message; } catch {}
+        out.className = "osh-notice err";
+        out.style.display = "block";
+        out.innerHTML = `<div class="osh-notice-title">${ICONS.alert} Report Not Logged</div><p class="osh-muted" style="margin-top:4px;">${msg} Please retry or call 01-493-1800.</p>`;
+        return;
+      }
+      const j = await resp.json();
+      if (j?.data) rec = { ...rec, ...j.data };
     } catch {}
 
     const list = getStore("oshodi_tickets", SEED_TICKETS);
@@ -478,11 +525,11 @@ function renderReport(root) {
     saveStore("oshodi_tickets", list);
     renderRecent();
 
-    const wa = encodeURIComponent(`Oshodi-Isolo Service Ticket ${id} | ${type} | ${ward} | ${street} | Target SLA: ${sla}`);
-    const out = root.querySelector("#rDone");
+    const wa = encodeURIComponent(`Oshodi-Isolo Service Ticket ${rec.id} | ${type} | ${ward} | ${street} | Target SLA: ${sla}`);
+    out.className = "osh-notice ok";
     out.style.display = "block";
     out.innerHTML = `
-      <div class="osh-notice-title">${ICONS.check} Ticket ${id} Logged (Target Response: ${sla})</div>
+      <div class="osh-notice-title">${ICONS.check} Ticket ${rec.id} Logged (Target Response: ${sla})</div>
       <p class="osh-muted" style="margin:6px 0 12px;">Routed to <strong>${dept}</strong> and visible in the <strong>${ward}</strong> Ward Operations Queue.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <a href="https://wa.me/23414931800?text=${wa}" target="_blank" rel="noopener noreferrer" class="osh-btn osh-btn-primary">Send Copy via WhatsApp</a>
@@ -492,9 +539,18 @@ function renderReport(root) {
     root.querySelector("#rPreview").style.display = "none";
   });
 
-  function renderTrackResult(q) {
+  async function renderTrackResult(q) {
     const list = getStore("oshodi_tickets", SEED_TICKETS);
-    const idx = list.findIndex(t => t.id.toUpperCase() === q);
+    let idx = list.findIndex(t => t.id.toUpperCase() === q);
+    if (idx === -1) {
+      try {
+        const r = await fetch(`/api/v2/oshodi/submissions?type=tickets&id=${encodeURIComponent(q)}`);
+        if (r.ok) {
+          const j = await r.json();
+          if (j?.data) { list.unshift(j.data); saveStore("oshodi_tickets", list); idx = 0; }
+        }
+      } catch {}
+    }
     const out = root.querySelector("#tOut");
     if (idx === -1) {
       out.innerHTML = `<div class="osh-notice err">Ticket <strong>${q}</strong> not found. Try OSH-2027-1418.</div>`;
@@ -773,6 +829,7 @@ function renderServicePage(root, key) {
                 ${ICONS.upload} <span>${cfg.uploadHint}</span>
                 <input id="aFiles" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple />
               </label>
+              <small id="aFileErr" class="osh-field-err" style="display:none;"></small>
               <div id="aFileList" class="osh-file-list"></div>
             </div>
             <label class="osh-consent">
@@ -851,11 +908,32 @@ function renderServicePage(root, key) {
     }));
   }
 
+  preselectWard(root.querySelector("#aWard"));
+
   root.querySelector("#aFiles").addEventListener("change", e => {
+    const fileErr = root.querySelector("#aFileErr");
+    const errs = [];
     const incoming = Array.from(e.target.files || []);
     for (const f of incoming) {
-      if (f.size > 5 * 1024 * 1024) continue;
-      if (uploadedFiles.length < 3) uploadedFiles.push({ name: f.name, size: f.size });
+      if (f.size > 5 * 1024 * 1024) {
+        errs.push(`${f.name} exceeds the 5 MB limit and was not attached.`);
+        continue;
+      }
+      if (!/\.(jpe?g|png|pdf)$/i.test(f.name)) {
+        errs.push(`${f.name} is not a supported format (JPG, PNG, PDF only).`);
+        continue;
+      }
+      if (uploadedFiles.length >= 3) {
+        errs.push("Maximum of 3 files allowed.");
+        break;
+      }
+      uploadedFiles.push({ name: f.name, size: f.size });
+    }
+    if (errs.length) {
+      fileErr.textContent = errs.join(" ");
+      fileErr.style.display = "block";
+    } else {
+      fileErr.style.display = "none";
     }
     e.target.value = "";
     renderFiles();
@@ -865,41 +943,75 @@ function renderServicePage(root, key) {
 
   root.querySelector("#aForm").addEventListener("submit", async e => {
     e.preventDefault();
+    const out = root.querySelector("#aDone");
     if (!validateDate()) { dateInput.focus(); return; }
+    const phone = root.querySelector("#aPhone").value.trim();
+    if (!isValidPhone(phone)) {
+      out.className = "osh-notice err";
+      out.style.display = "block";
+      out.innerHTML = `<div class="osh-notice-title">${ICONS.alert} Invalid Phone Number</div><p class="osh-muted" style="margin-top:4px;">Enter a valid 10–14 digit Nigerian phone number (e.g. 0803 000 0000).</p>`;
+      root.querySelector("#aPhone").focus();
+      return;
+    }
     const btn = root.querySelector("#aSubmitBtn");
     btn.disabled = true;
     const name = root.querySelector("#aName").value.trim();
-    const phone = root.querySelector("#aPhone").value.trim();
     const ward = root.querySelector("#aWard").value;
     const date = dateInput.value;
     const slot = root.querySelector("#aSlot").value;
+    const extra1 = root.querySelector("#aExtra")?.value?.trim() || null;
+    const extra2 = root.querySelector("#aExtra2")?.value?.trim() || null;
     const docs = uploadedFiles.map(f => f.name);
     let ref = makeId("APP");
 
-    const payload = { kind: "app", id: ref, service: cfg.title, fee: cfg.fee, location: cfg.location, name, phone, ward, date, slot, docs, status: "Slot Confirmed" };
+    const payload = {
+      kind: "app",
+      id: ref,
+      serviceKey: key,
+      service: cfg.title,
+      fee: cfg.fee,
+      location: extra2 || cfg.location,
+      name,
+      phone,
+      ward,
+      date,
+      slot,
+      detailPrimary: extra1,
+      detailSecondary: extra2,
+      docs,
+      status: "Slot Confirmed"
+    };
+
     try {
       const resp = await fetch("/api/v2/oshodi/submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      if (resp.ok) {
-        const j = await resp.json();
-        if (j?.data?.id) ref = j.data.id;
+      if (!resp.ok) {
+        let msg = `Server rejected booking (HTTP ${resp.status}).`;
+        try { const errJ = await resp.json(); if (errJ?.message) msg = errJ.message; } catch {}
+        out.className = "osh-notice err";
+        out.style.display = "block";
+        out.innerHTML = `<div class="osh-notice-title">${ICONS.alert} Booking Not Confirmed</div><p class="osh-muted" style="margin-top:4px;">${msg}</p>`;
+        btn.disabled = false;
+        return;
       }
+      const j = await resp.json();
+      if (j?.data?.id) ref = j.data.id;
     } catch {}
 
     const apps = getStore("oshodi_applications", SEED_APPS);
-    apps.unshift({ id: ref, service: cfg.title, name, ward, date, slot, docs, status: "Slot Confirmed" });
+    apps.unshift({ id: ref, service: cfg.title, name, ward, date, slot, detailPrimary: extra1, detailSecondary: extra2, docs, status: "Slot Confirmed" });
     saveStore("oshodi_applications", apps);
 
     lastRecord = { ...payload, id: ref, checklist: cfg.docs };
-    const waText = encodeURIComponent(`Oshodi-Isolo Booking Confirmed | Ref: ${ref} | Service: ${cfg.title} | Name: ${name} | Date: ${date} (${slot}) | Location: ${cfg.location}`);
-    const out = root.querySelector("#aDone");
+    const waText = encodeURIComponent(`Oshodi-Isolo Booking Confirmed | Ref: ${ref} | Service: ${cfg.title} | Name: ${name} | Date: ${date} (${slot}) | Location: ${payload.location}`);
+    out.className = "osh-notice ok";
     out.style.display = "block";
     out.innerHTML = `
       <div class="osh-notice-title">${ICONS.check} Booking Confirmed — ${ref}</div>
-      <p class="osh-muted" style="margin:6px 0 14px;">${name}, your slot for <strong>${cfg.title}</strong> is reserved for <strong>${date} (${slot})</strong> at ${cfg.location}. Save your booking slip below.</p>
+      <p class="osh-muted" style="margin:6px 0 14px;">${name}, your slot for <strong>${cfg.title}</strong>${extra1 ? ` (${extra1})` : ""} is reserved for <strong>${date} (${slot})</strong> at ${payload.location}. Save your booking slip below.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button type="button" id="aPrintSlip" class="osh-btn osh-btn-primary">${ICONS.download} Print / Save Booking Slip</button>
         <a href="https://wa.me/23414931800?text=${waText}" target="_blank" rel="noopener noreferrer" class="osh-btn osh-btn-outline">Send Copy to WhatsApp ${ICONS.arrow}</a>
@@ -975,7 +1087,7 @@ function renderPhc(root) {
           <a href="tel:+23414931800" class="osh-link">${ICONS.phone} 01-493-1800</a>
         </div>
       </article>
-    `).join("");
+    `).join("") || `<div class="osh-card" style="grid-column:1/-1;"><h3>No Primary Health Centre matched "${q}"</h3><p class="osh-muted">Try searching Bolade, Mafoluku, Shogunle, Ewutuntun, Isolo, or Okota — or call the 24/7 emergency line <strong>767 / 112</strong> or Council Health Desk on <strong>01-493-1800</strong>.</p></div>`;
   }
   root.querySelector("#phcQ").addEventListener("input", e => draw(e.target.value));
   draw("");
@@ -1060,7 +1172,7 @@ function renderDashboard(root) {
     const tix = getStore("oshodi_tickets", SEED_TICKETS);
     const apps = getStore("oshodi_applications", SEED_APPS);
     const done = tix.filter(t => t.status === "Resolved").length;
-    const escalated = tix.filter(t => t.escalated).length;
+    const escalated = tix.filter(t => t.escalated && t.status !== "Resolved").length;
     const rate = tix.length ? Math.round((done / tix.length) * 100) : 0;
     const body = root.querySelector("#opBody");
 
@@ -1181,6 +1293,7 @@ function renderDashboard(root) {
         const list = getStore("oshodi_tickets", SEED_TICKETS);
         const t = list[Number(sel.dataset.i)];
         t.status = sel.value;
+        if (t.status === "Resolved") { t.escalated = false; t.resolvedAt = new Date().toISOString(); }
         saveStore("oshodi_tickets", list);
         fetch("/api/v2/oshodi/submissions", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "ticket", id: t.id, status: t.status }) }).catch(() => {});
         renderWorkspace();
@@ -1255,6 +1368,27 @@ function renderDashboard(root) {
   }));
 
   renderWorkspace();
+  Promise.all([
+    fetch("/api/v2/oshodi/submissions?type=tickets").then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch("/api/v2/oshodi/submissions?type=apps").then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(([tRes, aRes]) => {
+    let changed = false;
+    if (tRes?.data?.length) {
+      const local = getStore("oshodi_tickets", SEED_TICKETS);
+      const map = new Map(local.map(x => [x.id, x]));
+      tRes.data.forEach(x => map.set(x.id, { ...(map.get(x.id) || {}), ...x }));
+      saveStore("oshodi_tickets", Array.from(map.values()));
+      changed = true;
+    }
+    if (aRes?.data?.length) {
+      const local = getStore("oshodi_applications", SEED_APPS);
+      const map = new Map(local.map(x => [x.id, x]));
+      aRes.data.forEach(x => map.set(x.id, { ...(map.get(x.id) || {}), ...x }));
+      saveStore("oshodi_applications", Array.from(map.values()));
+      changed = true;
+    }
+    if (changed) renderWorkspace();
+  });
 }
 
 export function mountOshodiModule(page, container) {
