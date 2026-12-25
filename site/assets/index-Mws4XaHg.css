@@ -24,13 +24,8 @@
   pointer-events:none;
   display:block;
 }
-/* Seamless Light & Dark video blending */
-.lasg__illustration:not(.is-night) .lasg__oshodi__svg{mix-blend-mode:multiply}
-.lasg__illustration.is-night .lasg__oshodi__svg{
-  filter:none !important;
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 14%, black 100%);
-  mask-image:linear-gradient(to bottom, transparent 0%, black 14%, black 100%);
-}
+/* True 8-bit alpha transparent animated WebP — blends natively with any Light or Dark hero background */
+.lasg__illustration .lasg__oshodi__svg{mix-blend-mode:normal !important;filter:none !important}
 
 /* High-Contrast Light Mode Polish */
 [data-theme="light"] .home > div:first-child{background:#f8fbf9 !important}
@@ -59,7 +54,7 @@
 
 /* High-Contrast Dark Mode Polish (matches oshodi-night-animated.svg #07131a night sky) */
 [data-theme="dark"] .home > div:first-child,
-[data-theme="dark"] .slider.dark{background:#070b1e !important}
+[data-theme="dark"] .slider.dark{background:#07131a !important}
 [data-theme="dark"] .eko-hero-head h1{color:#f2faf7 !important}
 [data-theme="dark"] .eko-hero-head p{color:#b6d0c8 !important}
 [data-theme="dark"] .budgetting.darkmode{background:#0b1b24 !important;border-top:1px solid #1b3644;border-bottom:1px solid #1b3644}
